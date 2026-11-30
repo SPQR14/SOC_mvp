@@ -1,10 +1,10 @@
-# MSSP Layer
+# IMPERIUM: MSSP y Multi-Tenancy
 
 > Este documento define la arquitectura, procesos, capacidades y requisitos necesarios para transformar la plataforma SOC en un servicio MSSP (Managed Security Services Provider).
 
 >
 
-> La capa MSSP introduce los mecanismos necesarios para soportar múltiples clientes de forma segura, escalable y rentable, manteniendo separación lógica, operacional y contractual entre tenants.
+> IMPERIUM introduce los mecanismos de gobierno necesarios para soportar múltiples clientes de forma segura, escalable y rentable, manteniendo separación lógica, operacional y contractual entre tenants.
 
 ---
 
@@ -574,7 +574,7 @@ Permitir:
 
 ---
 
-# 16. Integración con SOAR
+# 16. Integración con LEGATUS
 
 Los workflows deberán considerar:
 
@@ -598,9 +598,9 @@ Automatización segura.
 
 ---
 
-# 17. Integración con IA
+# 17. Integración con CONSILIUM
 
-La AI Layer deberá:
+CONSILIUM deberá:
 
 ## Aislar Contextos
 

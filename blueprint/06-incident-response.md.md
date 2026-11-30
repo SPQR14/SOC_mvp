@@ -1,4 +1,4 @@
-# Incident Response
+# TRIBUNUS: Incident Response
 
 > Este documento define la estrategia, arquitectura, procesos y procedimientos de Incident Response (IR) de la plataforma SOC.
 
@@ -556,9 +556,8 @@ Automatizar enriquecimiento.
 
 ---
 
-# 13. Integración con SIEM
-
-La capa SIEM proporciona:
+# 13. Integración con PRAETORIUM
+PRAETORIUM proporciona:
 
 ```text
 
@@ -580,9 +579,8 @@ Reducir tiempos de investigación.
 
 ---
 
-# 14. Integración con NDR
-
-La capa NDR proporciona:
+# 14. Integración con VIGILES
+VIGILES proporciona:
 
 ```text
 
@@ -604,7 +602,7 @@ Reconstrucción de actividad.
 
 ---
 
-# 15. Integración con Detection Engineering
+# 15. Integración con CENTURIO
 
 Toda investigación deberá responder:
 
@@ -626,9 +624,8 @@ Retroalimentación continua.
 
 ---
 
-# 16. Integración con IA
-
-## Triage Agent
+# 16. Integración con CONSILIUM
+## OPTIO (Triage Agent)
 
 Capaz de:
 
@@ -640,7 +637,7 @@ Capaz de:
 
 ---
 
-## Investigation Agent
+## EXPLORATOR (función de investigación de incidentes)
 
 Capaz de:
 
@@ -652,7 +649,7 @@ Capaz de:
 
 ---
 
-## Reporting Agent
+## SCRIBA (Reporting Agent)
 
 Capaz de:
 
@@ -962,4 +959,4 @@ La función Incident Response se considerará implementada cuando:
 
 - [ ] Existan métricas operativas.
 
-- [ ] Exista integración con IA.
+- [ ] Exista integración con CONSILIUM.

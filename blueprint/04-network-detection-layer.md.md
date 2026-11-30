@@ -1,6 +1,6 @@
-# Network Detection Layer
+# VIGILES: Network Detection
 
-> Este documento define la arquitectura, responsabilidades, requisitos técnicos y criterios operativos de la capa de Network Detection and Response (NDR) de la plataforma SOC.
+> Este documento define la arquitectura, responsabilidades, requisitos técnicos y criterios operativos de VIGILES, la capacidad de Network Detection and Response (NDR) de la plataforma SOC.
 
 >
 
@@ -92,21 +92,13 @@ Motivos:
 
 ## Vendor Agnostic
 
-La arquitectura debe funcionar tanto:
-
-- Local
-
-- AWS
-
-- GCP
-
-sin dependencia de herramientas propietarias.
+La plataforma debe desplegarse en AWS o GCP sin depender de herramientas propietarias. Los sensores se ubicarán donde puedan observar el tráfico de red de los activos monitorizados; un laboratorio local podrá utilizarse para pruebas, pero no será el entorno inicial de producción.
 
 ---
 
-# 3. Componentes de la Capa NDR
+# 3. Componentes de VIGILES
 
-La capa NDR estará compuesta por dos componentes principales.
+VIGILES estará compuesto por dos sensores principales.
 
 ---
 
@@ -178,9 +170,9 @@ O
 
 # 5. Topologías de Captura
 
-## Topología Inicial
+## Topología de Laboratorio (Desarrollo y Pruebas)
 
-Laboratorio Local.
+Esta topología sirve para validar la captura en laboratorio. No representa el entorno inicial de producción, que será cloud-first; los sensores de producción deberán desplegarse donde tengan visibilidad sobre el tráfico de los activos monitorizados.
 
 ```mermaid
 
@@ -598,7 +590,7 @@ Ejemplos:
 
 ---
 
-# 13. Integración con SIEM
+# 13. Integración con PRAETORIUM
 
 La telemetría deberá indexarse en:
 
@@ -632,9 +624,8 @@ Posibilidad de relacionar:
 
 ---
 
-# 14. Integración con Detection Engineering
-
-La capa NDR alimenta:
+# 14. Integración con CENTURIO
+VIGILES alimenta:
 
 - Sigma
 
@@ -656,9 +647,8 @@ Construir detecciones basadas en:
 
 ---
 
-# 15. Integración con Incident Response
-
-La capa NDR proporciona:
+# 15. Integración con TRIBUNUS
+VIGILES proporciona:
 
 - Evidencia técnica
 
@@ -670,29 +660,29 @@ La capa NDR proporciona:
 
 ---
 
-# 16. Integración con IA
+# 16. Integración con CONSILIUM
 
 Los agentes futuros utilizarán esta capa para:
 
-## Triage Agent
+## OPTIO (Triage Agent)
 
 Evaluar alertas de red.
 
 ---
 
-## Threat Hunter Agent
+## EXPLORATOR (Threat Hunter Agent)
 
 Generar consultas.
 
 ---
 
-## Reporting Agent
+## SCRIBA (Reporting Agent)
 
 Crear narrativas de ataque.
 
 ---
 
-## Detection Agent
+## ARCHITECTUS (Detection Engineer Agent)
 
 Generar reglas Suricata.
 
@@ -852,6 +842,6 @@ La capa Network Detection se considerará completada cuando:
 
 - [ ] Hardening aplicado.
 
-- [ ] Integración con SIEM validada.
+- [ ] Integración con PRAETORIUM validada.
 
 - [ ] Integración con IR validada.

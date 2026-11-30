@@ -1,4 +1,4 @@
-# Vision and Architecture
+# SPQR-INTELL: Visión y Arquitectura
 
 > Documento fundacional de la plataforma SOC.
 
@@ -14,7 +14,7 @@
 
 Diseñar e implementar una plataforma SOC moderna, portable y multi-tenant que permita proporcionar servicios de monitorización, detección, investigación, respuesta a incidentes y automatización de seguridad.
 
-La plataforma deberá operar inicialmente en infraestructura local basada en contenedores y evolucionar posteriormente hacia un modelo SaaS o MSSP desplegable sobre AWS o GCP.
+La plataforma se desplegará desde el inicio en infraestructura cloud basada en contenedores. AWS y GCP son las opciones candidatas; la selección final del proveedor queda pendiente. La arquitectura deberá evolucionar hacia un modelo SaaS o MSSP.
 
 ---
 
@@ -40,7 +40,7 @@ Construir una plataforma capaz de:
 
 ## Corto Plazo
 
-Construir una plataforma funcional sin dependencia de proveedores cloud.
+Construir una plataforma funcional en AWS o GCP, manteniendo portabilidad y evitando dependencias críticas de servicios exclusivos de un proveedor.
 
 ### Resultado esperado
 
@@ -84,7 +84,8 @@ Transformar la plataforma en una oferta MSSP.
 
 - Operaciones automatizadas
 
-- Preparación para AWS y GCP
+- Despliegue cloud validado en el proveedor seleccionado
+- Portabilidad arquitectónica entre AWS y GCP
 
 ---
 
@@ -240,7 +241,7 @@ La arquitectura se divide en seis dominios principales.
 
 ---
 
-## Collection
+## SPECULATOR y VIGILES: Recolección
 
 Responsable de recopilar telemetría.
 
@@ -260,7 +261,7 @@ Responsable de recopilar telemetría.
 
 ---
 
-## Detection
+## CENTURIO: Detección
 
 Responsable de identificar actividad sospechosa.
 
@@ -276,7 +277,7 @@ Responsable de identificar actividad sospechosa.
 
 ---
 
-## Investigation
+## TRIBUNUS: Investigación de Incidentes
 
 Responsable del análisis.
 
@@ -292,7 +293,7 @@ Responsable del análisis.
 
 ---
 
-## Incident Response
+## TRIBUNUS: Respuesta a Incidentes
 
 Responsable de la gestión de incidentes.
 
@@ -308,7 +309,7 @@ Responsable de la gestión de incidentes.
 
 ---
 
-## Automation
+## LEGATUS: Automatización
 
 Responsable de la automatización.
 
@@ -324,7 +325,7 @@ Responsable de la automatización.
 
 ---
 
-## Artificial Intelligence
+## CONSILIUM: Inteligencia Artificial
 
 Responsable del soporte analítico.
 
@@ -348,21 +349,14 @@ Responsable del soporte analítico.
 
 flowchart TB
 
-A[Telemetry Sources]
-
---> B[Collection Layer]
-
-B --> C[SIEM Layer]
-
-C --> D[Detection Layer]
-
-D --> E[Incident Response]
-
-E --> F[SOAR]
-
-F --> G[AI Layer]
-
-G --> H[Reporting]
+A[Fuentes de Telemetría]
+--> B[SPECULATOR y VIGILES]
+B --> C[PRAETORIUM]
+C --> D[CENTURIO]
+D --> E[TRIBUNUS]
+E --> F[LEGATUS]
+F --> G[CONSILIUM]
+G --> H[SCRIBA]
 
 ```
 
@@ -370,7 +364,7 @@ G --> H[Reporting]
 
 # 7. Componentes Principales
 
-## Collection Layer
+## SPECULATOR (Wazuh Agent)
 
 ### Herramienta Inicial
 
@@ -388,7 +382,7 @@ Wazuh Agents
 
 ---
 
-## SIEM Layer
+## PRAETORIUM (Wazuh + OpenSearch)
 
 ### Componentes
 
@@ -408,7 +402,7 @@ Wazuh Agents
 
 ---
 
-## Network Detection Layer
+## VIGILES (Suricata + Zeek)
 
 ### Componentes
 
@@ -426,7 +420,7 @@ Wazuh Agents
 
 ---
 
-## Incident Response Layer
+## TRIBUNUS (TheHive + Cortex)
 
 ### Componentes
 
@@ -444,7 +438,7 @@ Wazuh Agents
 
 ---
 
-## SOAR Layer
+## LEGATUS (Shuffle)
 
 ### Componentes
 
@@ -460,7 +454,7 @@ Wazuh Agents
 
 ---
 
-## AI Layer
+## CONSILIUM (Ollama + LangGraph)
 
 ### Componentes
 
@@ -482,7 +476,7 @@ Wazuh Agents
 
 ---
 
-# 8. Servicios MSSP Objetivo
+# 8. IMPERIUM: Servicios MSSP Objetivo
 
 ## Servicio 1
 
@@ -571,7 +565,8 @@ La arquitectura se considerará aprobada cuando:
 
 - [ ] Los dominios funcionales estén definidos.
 - [ ] Los componentes principales estén seleccionados.
-- [ ] La estrategia Local First esté aprobada.
+- [x] La estrategia Cloud First esté aprobada.
+- [ ] El proveedor cloud seleccionado esté documentado.
 - [ ] La estrategia MSSP esté aprobada.
 - [ ] La estrategia Cloud Agnostic esté aprobada.
 - [ ] Los roles operativos estén definidos.

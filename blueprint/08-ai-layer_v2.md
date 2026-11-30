@@ -1,6 +1,6 @@
-### AI Layer
+# CONSILIUM: Inteligencia Artificial
 Este documento define la arquitectura, principios, capacidades y roadmap de la capa de Inteligencia Artificial de la plataforma SOC.
-La AI Layer constituye un sistema transversal cuyo objetivo es aumentar la productividad operativa, reducir tiempos de análisis y convertir conocimiento técnico en capacidades escalables para una futura plataforma MSSP.
+CONSILIUM constituye una capacidad transversal cuyo objetivo es aumentar la productividad operativa, reducir tiempos de análisis y convertir conocimiento técnico en capacidades escalables para una futura plataforma MSSP.
 
 --------------------------------------------------------------------------------
 
@@ -131,13 +131,14 @@ LangGraph.
 --------------------------------------------------------------------------------
 
 ### 5. Modelos Base
-#### Motor Local
+#### Runtime Autogestionado
+
 Ollama.
 
 --------------------------------------------------------------------------------
 
 #### Objetivo
-Operar sin dependencia cloud.
+Ejecutar modelos en infraestructura cloud controlada por SPQR-INTELL, sin depender de APIs de modelos administradas por terceros. El cómputo y almacenamiento utilizados en AWS o GCP sí generan costos.
 
 --------------------------------------------------------------------------------
 
@@ -154,7 +155,7 @@ Uso principal:
 Uso principal:
 *  Reporting.
 *  Explicaciones.
-*  Generación de contenido técnico. <comment-tag>Error de dimensionamiento y concurrencia: Ejecutar simultáneamente dos familias de modelos distintos (Qwen 2.5 y Llama 3) en Ollama sobre un servidor con 32 GB de RAM (como se definió en Platform Foundation) provocará intercambio constante de modelos en memoria (model swapping), latencias altas y posibles caídas por falta de VRAM/RAM. Es mucho más eficiente estandarizar un único modelo base robusto (ej. Qwen 2.5 14B/32B o Llama 3.1/3.3 cuantizado) especializado mediante System Prompts, herramientas y adaptadores LoRA según el rol del agente.</comment-tag>
+*  Generación de contenido técnico. <comment-tag>Error de dimensionamiento y concurrencia: Ejecutar simultáneamente dos familias de modelos distintos (Qwen 2.5 y Llama 3) en Ollama sobre un servidor con 32 GB de RAM (como se definió en CASTRUM) provocará intercambio constante de modelos en memoria (model swapping), latencias altas y posibles caídas por falta de VRAM/RAM. Es mucho más eficiente estandarizar un único modelo base robusto (ej. Qwen 2.5 14B/32B o Llama 3.1/3.3 cuantizado) especializado mediante System Prompts, herramientas y adaptadores LoRA según el rol del agente.</comment-tag>
 
 --------------------------------------------------------------------------------
 
@@ -222,7 +223,7 @@ Técnicas ATT&CK
 
 
 ```
-<comment-tag>Riesgo operativo grave: Permitir que un LLM genere y ejecute consultas OpenSearch DSL directamente sin validación puede derivar en alucinaciones de campos (esquema ECS) o consultas no acotadas (wildcards masivos) que degraden o tumben el clúster SIEM. El Threat Hunter Agent debe operar con un "Query Validator & Sandbox" que verifique sintaxis, limite ventanas de tiempo y bloquee consultas costosas antes de ejecutarlas.</comment-tag>
+<comment-tag>Riesgo operativo grave: Permitir que un LLM genere y ejecute consultas OpenSearch DSL directamente sin validación puede derivar en alucinaciones de campos (esquema ECS) o consultas no acotadas (wildcards masivos) que degraden o tumben PRAETORIUM. EXPLORATOR debe operar con un "Query Validator & Sandbox" que verifique sintaxis, limite ventanas de tiempo y bloquee consultas costosas antes de ejecutarlas.</comment-tag>
 
 --------------------------------------------------------------------------------
 
@@ -283,7 +284,7 @@ Separar responsabilidades. <comment-tag>Para que actúen verdaderamente como "es
 --------------------------------------------------------------------------------
 
 #### Agente 1
-##### Triage Agent
+##### OPTIO (Triage Agent)
 Responsable de:
 *  Resumir alertas.
 *  Proponer severidad.
@@ -292,7 +293,7 @@ Responsable de:
 --------------------------------------------------------------------------------
 
 #### Agente 2
-##### Threat Hunter Agent
+##### EXPLORATOR (Threat Hunter Agent)
 Responsable de:
 *  Generar hipótesis.
 *  Crear consultas.
@@ -301,16 +302,16 @@ Responsable de:
 --------------------------------------------------------------------------------
 
 #### Agente 3
-##### Detection Engineer Agent
+##### ARCHITECTUS (Detection Engineer Agent)
 Responsable de:
 *  Crear reglas.
 *  Mapear ATT&CK.
-*  Proponer mejoras. <comment-tag>En el documento de "Detection Engineering" se mencionó un "QA Agent" para revisar reglas y detectar falsos positivos; aquí falta incluirlo o integrar un bucle de validación automática (ej. ejecución de `sigma-cli` y pruebas contra logs benignos) dentro del flujo de este agente.</comment-tag>
+*  Proponer mejoras. <comment-tag>La función de QA mencionada en el documento de CENTURIO está integrada en ARCHITECTUS; automatizar la validación (por ejemplo, con `sigma-cli` y pruebas contra logs benignos) puede formar parte del flujo de este agente.</comment-tag>
 
 --------------------------------------------------------------------------------
 
 #### Agente 4
-##### Reporting Agent
+##### SCRIBA (Reporting Agent)
 Responsable de:
 *  Informes técnicos.
 *  Informes ejecutivos.
@@ -319,7 +320,7 @@ Responsable de:
 --------------------------------------------------------------------------------
 
 #### Agente 5
-##### Knowledge Agent
+##### TABULARIUS (Knowledge Agent)
 Responsable de:
 *  Consultar documentación.
 *  Mantener consistencia.
@@ -390,7 +391,7 @@ antes de generar respuestas.
 
 --------------------------------------------------------------------------------
 
-### 10. Integración con SIEM
+### 10. Integración con PRAETORIUM
 Los agentes podrán consultar:
 *  Eventos.
 *  Alertas.
@@ -412,7 +413,7 @@ Los agentes podrán consultar:
 
 --------------------------------------------------------------------------------
 
-### 11. Integración con NDR
+### 11. Integración con VIGILES
 Los agentes podrán analizar:
 *  DNS.
 *  HTTP.
@@ -426,7 +427,7 @@ Mejorar capacidades de hunting.
 
 --------------------------------------------------------------------------------
 
-### 12. Integración con Incident Response
+### 12. Integración con TRIBUNUS
 #### Triage
 Clasificación inicial.
 
@@ -447,8 +448,8 @@ Redacción de informes.
 
 --------------------------------------------------------------------------------
 
-### 13. Integración con SOAR
-La AI Layer podrá:
+### 13. Integración con LEGATUS
+CONSILIUM podrá:
 *  Activar workflows.
 *  Recomendar acciones.
 *  Enriquecer casos.
@@ -614,7 +615,7 @@ Consultas realizadas por agentes.
 
 --------------------------------------------------------------------------------
 
-### 20. MSSP Readiness
+### 20. IMPERIUM: MSSP Readiness
 #### Objetivo
 Permitir operaciones multi-tenant.
 
@@ -634,13 +635,13 @@ Un agente nunca debe mezclar información entre tenants. <comment-tag>A nivel de
 --------------------------------------------------------------------------------
 
 ### 21. Criterios de Aceptación
-La AI Layer se considerará implementada cuando:
+CONSILIUM se considerará implementado cuando:
 *  [ ] Ollama esté operativo.
 *  [ ] Exista arquitectura multiagente.
 *  [ ] Exista estrategia RAG.
-*  [ ] Exista integración con SIEM.
+*  [ ] Exista integración con PRAETORIUM.
 *  [ ] Exista integración con IR.
-*  [ ] Exista integración con SOAR.
+*  [ ] Exista integración con LEGATUS.
 *  [ ] Exista base de conocimiento.
 *  [ ] Existan métricas de evaluación.
 *  [ ] Exista modelo de seguridad.

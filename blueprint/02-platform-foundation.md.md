@@ -1,6 +1,6 @@
-# Platform Foundation
+# CASTRUM: Fundamentos de Plataforma
 
-> Este documento define los requisitos físicos, lógicos y operativos de la plataforma SOC.
+> Este documento define los requisitos de cómputo, redes, almacenamiento y operación de la plataforma SOC en la nube.
 
 >
 
@@ -12,7 +12,7 @@
 
 ## Propósito
 
-Establecer una plataforma reproducible, segura y escalable que permita ejecutar todos los componentes del SOC utilizando contenedores.
+Establecer una plataforma cloud reproducible, segura y escalable que permita ejecutar los componentes del SOC utilizando contenedores en AWS o GCP.
 
 La plataforma debe:
 
@@ -20,19 +20,21 @@ La plataforma debe:
 
 - Facilitar la recuperación ante desastres.
 
-- Minimizar dependencias externas.
+- Minimizar dependencias de servicios gestionados propietarios cuando exista una alternativa viable.
 
-- Facilitar la evolución hacia arquitecturas cloud.
+- Desplegarse directamente en la nube y conservar portabilidad entre proveedores.
 
 - Servir como base para un futuro MSSP multi-tenant.
 
 ---
 
-# 2. Requisitos de Infraestructura
+# 2. Perfiles de Cómputo Cloud
+
+Los siguientes perfiles son capacidades de referencia para recursos de cómputo en AWS o GCP, no tamaños de instancias específicos. Deben validarse con pruebas de carga, costos y disponibilidad en el proveedor seleccionado.
 
 ## Perfil Mínimo
 
-Orientado a laboratorio avanzado y pruebas de concepto.
+Orientado a pruebas de concepto ejecutadas en la nube.
 
 | Recurso | Recomendación |
 
@@ -66,7 +68,7 @@ Orientado a operación continua.
 
 | Red | 1 Gbps |
 
-| Backup | Disco independiente |
+| Backup | Volumen o almacenamiento cloud independiente |
 
 ---
 
@@ -86,7 +88,7 @@ Hasta 10 clientes pequeños.
 
 | Red | 10 Gbps recomendable |
 
-| Backup | NAS o almacenamiento dedicado |
+| Backup | NAS administrado o almacenamiento cloud dedicado |
 
 ---
 
@@ -146,53 +148,36 @@ Todo componente debe estar documentado.
 
 ---
 
-# 5. Arquitectura Física
+# 5. Arquitectura de Despliegue Cloud
 
 ## Topología Inicial
 
 ```mermaid
-
 flowchart LR
-
-Internet
-
--->
-
-ReverseProxy
-
--->
-
-SOCHost
-
-SOCHost --> Wazuh
-
-SOCHost --> OpenSearch
-
-SOCHost --> Suricata
-
-SOCHost --> Zeek
-
-SOCHost --> TheHive
-
-SOCHost --> Shuffle
-
-SOCHost --> AI
-
+    Internet --> CloudNetwork["VPC / VPC equivalente en AWS o GCP"]
+    CloudNetwork --> ReverseProxy["Traefik"]
+    ReverseProxy --> SOCRuntime["Cómputo cloud del SOC"]
+    SOCRuntime --> Wazuh
+    SOCRuntime --> OpenSearch
+    SOCRuntime --> Suricata
+    SOCRuntime --> Zeek
+    SOCRuntime --> TheHive
+    SOCRuntime --> Shuffle
+    SOCRuntime --> AI
 ```
 
 ---
 
-## Host Principal
+## Entorno de Cómputo Principal
 
 Responsabilidades:
 
 - Ejecución de contenedores.
-
 - Almacenamiento principal.
-
 - Gestión de redes Docker.
-
 - Copias de seguridad.
+
+La implementación concreta podrá utilizar una o varias instancias de cómputo cloud, según la arquitectura que se defina para AWS o GCP.
 
 ---
 
@@ -201,6 +186,8 @@ Responsabilidades:
 ## Segmentación Lógica
 
 La plataforma debe segmentarse en dominios claramente definidos.
+
+La segmentación se implementará dentro de la red virtual del proveedor seleccionado, mediante subredes y controles de tráfico equivalentes. Los nombres de redes de esta sección son dominios lógicos y no seleccionan servicios específicos de AWS o GCP.
 
 ---
 
@@ -306,7 +293,7 @@ soc-data
 
 # 8. Stack Tecnológico Base
 
-## SIEM
+## PRAETORIUM (SIEM)
 
 - Wazuh
 
@@ -314,7 +301,7 @@ soc-data
 
 ---
 
-## NDR
+## VIGILES (NDR)
 
 - Suricata
 
@@ -322,7 +309,7 @@ soc-data
 
 ---
 
-## IR
+## TRIBUNUS (IR)
 
 - TheHive
 
@@ -330,13 +317,13 @@ soc-data
 
 ---
 
-## SOAR
+## LEGATUS (SOAR)
 
 - Shuffle
 
 ---
 
-## IA
+## CONSILIUM (IA)
 
 - Ollama
 
@@ -346,7 +333,7 @@ soc-data
 
 ---
 
-## Proxy
+## CASTRUM: Proxy
 
 - Traefik
 
@@ -802,7 +789,7 @@ Monitorizar:
 
 # 20. Criterios de Aceptación
 
-La Platform Foundation se considerará finalizada cuando:
+CASTRUM se considerará implementado cuando:
 
 - [ ] Docker Compose despliega todos los componentes.
 

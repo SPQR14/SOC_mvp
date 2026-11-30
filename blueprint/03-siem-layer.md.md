@@ -1,10 +1,10 @@
-# SIEM Layer
+# PRAETORIUM: SIEM
 
-> Este documento define la arquitectura, responsabilidades, requisitos y criterios operativos de la capa SIEM de la plataforma SOC.
+> Este documento define la arquitectura, responsabilidades, requisitos y criterios operativos de PRAETORIUM.
 
 >
 
-> La capa SIEM constituye el núcleo del sistema y es responsable de la recopilación, normalización, almacenamiento, correlación y consulta de eventos de seguridad.
+> PRAETORIUM constituye el núcleo de datos de seguridad y es responsable de la recopilación, normalización, almacenamiento, correlación y consulta de eventos.
 
 ---
 
@@ -28,7 +28,7 @@ Centralizar la telemetría de seguridad procedente de múltiples fuentes y propo
 
 ## Alcance
 
-La capa SIEM deberá:
+PRAETORIUM deberá:
 
 - Recibir eventos de múltiples orígenes.
 
@@ -44,7 +44,7 @@ La capa SIEM deberá:
 
 # 2. Componentes Principales
 
-La capa SIEM se compone de:
+PRAETORIUM se compone de:
 
 ```text
 
@@ -484,9 +484,9 @@ Dashboards por cliente
 
 ---
 
-# 11. Integración con Detection Layer
+# 11. Integración con CENTURIO
 
-La capa SIEM alimenta:
+PRAETORIUM alimenta:
 
 ```text
 
@@ -508,9 +508,9 @@ Alertas enriquecidas.
 
 ---
 
-# 12. Integración con Incident Response
+# 12. Integración con TRIBUNUS
 
-La capa SIEM proporciona:
+PRAETORIUM proporciona:
 
 ```text
 
@@ -536,23 +536,23 @@ Cortex
 
 ---
 
-# 13. Integración con IA
+# 13. Integración con CONSILIUM
 
-La capa SIEM será la principal fuente de datos para:
+PRAETORIUM será la principal fuente de datos para:
 
-## Triage Agent
-
----
-
-## Hunting Agent
+## OPTIO (Triage Agent)
 
 ---
 
-## Reporting Agent
+## EXPLORATOR (Threat Hunting Agent)
 
 ---
 
-## Detection Agent
+## SCRIBA (Reporting Agent)
+
+---
+
+## ARCHITECTUS (Detection Engineer Agent)
 
 ---
 
@@ -692,7 +692,7 @@ Eventos por segundo
 
 # 18. Criterios de Aceptación
 
-La capa SIEM se considerará completada cuando:
+PRAETORIUM se considerará completado cuando:
 
 - [ ] Wazuh operativo.
 

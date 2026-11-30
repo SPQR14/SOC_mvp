@@ -1,10 +1,10 @@
-# SOAR Layer
+# LEGATUS: SOAR
 
-> Este documento define la arquitectura, objetivos, principios operativos y capacidades de automatización de la capa SOAR (Security Orchestration, Automation and Response) de la plataforma SOC.
+> Este documento define la arquitectura, objetivos, principios operativos y capacidades de automatización de LEGATUS (Security Orchestration, Automation and Response).
 
 >
 
-> La capa SOAR tiene como propósito reducir la carga operativa, acelerar la respuesta a incidentes y estandarizar procedimientos mediante automatización controlada.
+> LEGATUS reduce la carga operativa, acelera la respuesta a incidentes y estandariza procedimientos mediante automatización controlada.
 
 ---
 
@@ -106,7 +106,7 @@ Las acciones automatizadas deben ser reversibles cuando sea posible.
 
 ## Vendor Agnostic
 
-La capa SOAR no dependerá exclusivamente de un proveedor específico.
+LEGATUS no dependerá exclusivamente de un proveedor específico.
 
 ---
 
@@ -386,7 +386,7 @@ Contexto malware
 
 # 7. Integraciones Iniciales
 
-## SIEM
+## PRAETORIUM
 
 ### OpenSearch
 
@@ -412,7 +412,7 @@ Funciones:
 
 ---
 
-## Incident Response
+## TRIBUNUS
 
 ### TheHive
 
@@ -602,7 +602,7 @@ Automáticas.
 
 ---
 
-# 12. Integración con IA
+# 12. Integración con CONSILIUM
 
 ## Objetivo
 
@@ -610,7 +610,7 @@ Permitir que agentes IA participen dentro de workflows.
 
 ---
 
-## Triage Agent
+## OPTIO (Triage Agent)
 
 Funciones:
 
@@ -622,7 +622,7 @@ Funciones:
 
 ---
 
-## Investigation Agent
+## EXPLORATOR (función de investigación)
 
 Funciones:
 
@@ -632,7 +632,7 @@ Funciones:
 
 ---
 
-## Detection Agent
+## ARCHITECTUS (Detection Engineer Agent)
 
 Funciones:
 
@@ -640,7 +640,7 @@ Funciones:
 
 ---
 
-## Reporting Agent
+## SCRIBA (Reporting Agent)
 
 Funciones:
 
@@ -648,7 +648,7 @@ Funciones:
 
 ---
 
-# 13. MSSP Readiness
+# 13. IMPERIUM: MSSP Readiness
 
 ## Principio
 
@@ -894,7 +894,7 @@ Workflows simples.
 
 # 21. Criterios de Aceptación
 
-La capa SOAR se considerará implementada cuando:
+LEGATUS se considerará implementado cuando:
 
 - [ ] Shuffle operativo.
 
@@ -914,7 +914,7 @@ La capa SOAR se considerará implementada cuando:
 
 - [ ] Soporte multi-tenant.
 
-- [ ] Integración con IA definida.
+- [ ] Integración con CONSILIUM definida.
 
 - [ ] Métricas disponibles.
 

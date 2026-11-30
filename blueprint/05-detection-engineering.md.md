@@ -1,4 +1,4 @@
-# Detection Engineering
+# CENTURIO: Detection Engineering
 
 > Este documento define los principios, procesos, estándares y arquitectura de detección de la plataforma SOC.
 
@@ -612,7 +612,7 @@ False Positive Rate
 
 ---
 
-# 13. Integración con SIEM
+# 13. Integración con PRAETORIUM
 
 Las reglas deberán generar:
 
@@ -632,7 +632,7 @@ Referencia
 
 ---
 
-# 14. Integración con Incident Response
+# 14. Integración con TRIBUNUS
 
 Toda alerta relevante deberá proporcionar:
 
@@ -646,9 +646,8 @@ Toda alerta relevante deberá proporcionar:
 
 ---
 
-# 15. Integración con IA
-
-## Detection Agent
+# 15. Integración con CONSILIUM
+## ARCHITECTUS (Detection Engineer Agent)
 
 Responsable de:
 
@@ -662,9 +661,9 @@ Responsable de:
 
 ---
 
-## QA Agent
+## QA de ARCHITECTUS
 
-Responsable de:
+Función de validación de ARCHITECTUS para:
 
 - Revisar reglas.
 
@@ -782,7 +781,7 @@ Revisión periódica.
 
 # 20. Criterios de Aceptación
 
-La capa Detection Engineering se considerará implementada cuando:
+CENTURIO se considerará implementado cuando:
 
 - [ ] Existe repositorio de detecciones.
 
@@ -802,4 +801,4 @@ La capa Detection Engineering se considerará implementada cuando:
 
 - [ ] Existe integración con IR.
 
-- [ ] Existe integración con IA.
+- [ ] Existe integración con CONSILIUM.

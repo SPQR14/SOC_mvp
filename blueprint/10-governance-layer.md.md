@@ -1,10 +1,10 @@
-# Governance Layer
+# IMPERIUM: Gobierno de la Plataforma
 
 > Este documento define el modelo de gobierno, control, gestión de riesgos y toma de decisiones de la plataforma SOC.
 
 >
 
-> La Governance Layer garantiza que la evolución técnica, operativa y comercial de la plataforma se mantenga alineada con los objetivos estratégicos del negocio, los requisitos regulatorios y los principios arquitectónicos definidos en el Blueprint.
+> IMPERIUM garantiza que la evolución técnica, operativa y comercial de la plataforma se mantenga alineada con los objetivos estratégicos del negocio, los requisitos regulatorios y los principios arquitectónicos definidos en el Blueprint.
 
 ---
 
@@ -34,7 +34,7 @@ Garantizar que:
 
 # 2. Alcance
 
-La Governance Layer cubre:
+IMPERIUM cubre:
 
 - Gobierno técnico.
 
@@ -164,7 +164,7 @@ Garantizar operaciones repetibles y auditables.
 
 ---
 
-### Incident Response
+### TRIBUNUS
 
 ---
 
@@ -172,11 +172,11 @@ Garantizar operaciones repetibles y auditables.
 
 ---
 
-### SOAR
+### LEGATUS
 
 ---
 
-### AI Operations
+### CONSILIUM Operations
 
 ---
 
@@ -702,7 +702,7 @@ Preparar la plataforma para auditorías futuras.
 
 ---
 
-# 21. MSSP Governance
+# 21. IMPERIUM: Gobierno MSSP
 
 ## Objetivo
 
@@ -852,7 +852,7 @@ AI Governance.
 
 # 25. Criterios de Aceptación
 
-La Governance Layer se considerará implementada cuando:
+IMPERIUM se considerará implementado cuando:
 
 - [ ] Exista modelo de gobierno definido.
 

@@ -1,9 +1,11 @@
-# Arquitectura del Agente de Auditoría Informática para Windows (Kernel-Mode EDR/Audit)
+# SPECULATOR: Propuesta de Agente de Auditoría para Windows (Kernel-Mode EDR/Audit)
+
+> Esta es una propuesta para una posible implementación futura de un agente propio en kernel. La implementación actual de SPECULATOR para el MVP es Wazuh Agent; este documento no cambia ese estado ni aprueba el agente propio.
 
 **Estado:** Propuesta Arquitectónica v1.0  
 **Clasificación:** Confidencial / Uso Interno  
 **Compatibilidad:** Windows 10/11 (x64/ARM64), Windows Server 2016/2019/2022/2025  
-**Alineación SOC:** Integración nativa punta a punta con la Plataforma SOC (OpenSearch / Wazuh / Shuffle / AI Layer)
+**Alineación SPQR-INTELL:** Integración con PRAETORIUM (Wazuh / OpenSearch), LEGATUS (Shuffle) y CONSILIUM.
 
 ---
 
@@ -90,7 +92,7 @@ Para garantizar una adopción transparente y agnóstica al usuario en entornos c
 
 ## 4. Arquitectura Cloud-Native (Backend, Base de Datos y Panel Web)
 
-Siguiendo los principios de la plataforma SOC, toda la infraestructura de servidor es **100% Open Source**, basada en contenedores y agnóstica a la nube (desplegable en AWS, GCP o híbrido).
+Siguiendo los principios de la plataforma SOC, toda la infraestructura de servidor es **100% Open Source**, basada en contenedores y diseñada para despliegue cloud en AWS o GCP. La selección final del proveedor está pendiente; una arquitectura híbrida podrá evaluarse en el futuro, pero no forma parte del despliegue inicial.
 
 ```mermaid
 flowchart LR

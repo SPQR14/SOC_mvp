@@ -30,7 +30,9 @@ La plataforma debe:
 
 # 2. Perfiles de Cómputo Cloud
 
-Los siguientes perfiles son capacidades de referencia para recursos de cómputo en AWS o GCP, no tamaños de instancias específicos. Deben validarse con pruebas de carga, costos y disponibilidad en el proveedor seleccionado.
+Los siguientes perfiles son capacidades agregadas de referencia para el entorno CASTRUM en AWS o GCP, no tamaños de instancias específicos ni recursos por nodo. Deben validarse con pruebas de carga, costos y disponibilidad en el proveedor seleccionado.
+
+La capacidad de disco de cada perfil no dimensiona por sí sola el almacenamiento persistente de telemetría ni sus respaldos. Estos volúmenes se calculan aparte según ingesta, retención, réplicas, expansión física de índices, crecimiento y recuperación. La conciliación con el escenario piloto se documenta en la [evaluación cloud](../docs/evaluations/cloud-provider-comparison-and-lfpdppp.md).
 
 ## Perfil Mínimo
 

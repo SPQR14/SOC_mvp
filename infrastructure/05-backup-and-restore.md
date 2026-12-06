@@ -14,7 +14,8 @@ Definir cómo respaldar y recuperar los índices de PRAETORIUM, casos de TRIBUNU
 
 - La estrategia operativa será Cloud First; la selección entre AWS y GCP sigue pendiente.
 - Los datos respaldados pueden contener telemetría, evidencias y datos personales, por lo que aplican los controles de privacidad y retención.
-- No hay un RPO/RTO final aprobado en este documento. Los objetivos deben definirse por servicio y validarse mediante pruebas de recuperación.
+- No hay un RPO/RTO final aprobado en este documento. CASTRUM usa como referencias de diseño un RPO máximo de 24 horas y un RTO de 4 horas; no son SLA ni se consideran alcanzados hasta definir el alcance por servicio y validarlos mediante pruebas de recuperación.
+- La estimación de almacenamiento de respaldos, transferencia y recuperación debe mantenerse separada de la capacidad de datos activos y reflejar las copias, frecuencia y retención requeridas para esos objetivos.
 
 ## Temas por definir
 

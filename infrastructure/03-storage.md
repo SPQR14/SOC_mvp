@@ -19,6 +19,12 @@ Definir persistencia, capacidad, rendimiento, retención y durabilidad para PRAE
 - OpenSearch, Wazuh y TheHive contienen datos que requieren persistencia y controles de protección.
 - ClickHouse está en roadmap y no forma parte del MVP inicial.
 
+## Referencia de dimensionamiento
+
+El escenario de 50 GB/día durante 365 días equivale a 18.25 TB de telemetría bruta en unidades decimales (4.50 TB hot, 4.50 TB warm y 9.25 TB archive). No incluye expansión física de índices, réplicas, reserva operativa, crecimiento, evidencia de casos ni respaldos; por lo tanto, no representa capacidad de disco requerida.
+
+La capacidad debe calcularse por tier e incluir el factor físico medido de OpenSearch, copias/replicas, crecimiento observado y espacio para recuperación. El respaldo se dimensiona como destino independiente según frecuencia, retención y RPO/RTO. La estimación preliminar de 5 TB para OpenSearch no está aprobada; ver la [reconciliación de perfiles CASTRUM y escenario cloud](../docs/evaluations/cloud-provider-comparison-and-lfpdppp.md).
+
 ## Temas por definir
 
 - Tipos y tamaños de volúmenes, clases de almacenamiento y crecimiento esperado.

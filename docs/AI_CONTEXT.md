@@ -67,7 +67,7 @@ Investigation no es un agente separado: corresponde a EXPLORATOR. QA no es un ag
 - **Captura de red:** SPAN y TAP aplican a redes físicas cuando estén disponibles y autorizados; no son la topología predeterminada de producción cloud. AWS Traffic Mirroring y Google Cloud Packet Mirroring quedan como evaluaciones futuras, condicionadas a la selección del proveedor y a una prueba de cobertura.
 - **Pipeline de telemetría:** Filebeat y Vector son candidatos futuros para recolección y procesamiento de logs; Metricbeat para métricas; Redpanda para buffering durable, replay o varios consumidores. Ninguno forma parte del MVP. Su evaluación debe justificarse con mediciones y evitar colectores redundantes.
 - **MSSP:** el aislamiento por tenant, el control de acceso, la auditoría y la segregación de datos son objetivos de diseño; no asumir que ya están implementados.
-- **CASTRUM:** los perfiles de capacidad y objetivos de recuperación son referencias que deben validarse. La cantidad final de hosts no está fijada.
+- **CASTRUM:** los perfiles son capacidades agregadas de referencia, no capacidad garantizada de retención. El escenario de 50 GB/día por 365 días equivale a 18.25 TB brutos antes de réplicas, índices, crecimiento y respaldos; los costos y disponibilidad por región siguen pendientes de cotizar y validar. Ver la [evaluación cloud](evaluations/cloud-provider-comparison-and-lfpdppp.md). Los objetivos RPO/RTO son referencias que deben validarse; la cantidad final de hosts no está fijada.
 
 ## Reglas para Asistentes de IA
 

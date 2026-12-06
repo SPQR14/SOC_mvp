@@ -10,7 +10,7 @@ SPQR-INTELL necesita nombres funcionales estables para comunicar sus capacidades
 
 ## Decisión
 
-Adoptar la nomenclatura SPQR-INTELL definida en [10-platform-nomenclature.md](10-platform-nomenclature.md). Los nombres romanos representan capacidades, no herramientas:
+Adoptar la nomenclatura SPQR-INTELL definida en [10-platform-nomenclature.md](../10-platform-nomenclature.md). Los nombres romanos representan capacidades, no herramientas:
 
 - CASTRUM: infraestructura base.
 - SPECULATOR: inteligencia de endpoints.
@@ -33,4 +33,4 @@ CONSILIUM utiliza los nombres funcionales OPTIO, EXPLORATOR, ARCHITECTUS, SCRIBA
 
 ## Fuente de Verdad
 
-[10-platform-nomenclature.md](10-platform-nomenclature.md)
+[10-platform-nomenclature.md](../10-platform-nomenclature.md)

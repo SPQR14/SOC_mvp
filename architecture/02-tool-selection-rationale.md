@@ -194,23 +194,23 @@ Se considera una evolución futura de PRAETORIUM y un complemento analítico, no
 
 # CONSILIUM: Inteligencia Artificial
 
-## Ollama
+## API de modelo fundacional
 
 ### Estado
 
-✅ Aprobado
+La estrategia de consumir un modelo por API está aprobada por ADR-018. El proveedor, endpoint y modelo siguen pendientes.
 
-### Alternativas Evaluadas
+### Candidatos de evaluación
 
-- Bedrock
-- Vertex AI
-- OpenAI API
+La comparación de Gemini 4, Claude Sonnet 5.5, GPT-6.2 y Mistral Large 4, con ventajas y riesgos para SPQR-INTELL, está en [Evaluación de modelos de IA](../docs/evaluacion-modelos-ia.md). Ningún candidato se considera aprobado.
 
-### Motivos de Selección
+### Consideraciones de selección
 
-- Privacidad.
-- Sin cargos por uso de APIs de modelos; el cómputo cloud sí genera costos.
-- Ejecución autogestionada en infraestructura cloud controlada por SPQR-INTELL.
+- Calidad y trazabilidad para los casos de uso de cada agente.
+- Tratamiento de datos, residencia, retención, entrenamiento y subprocesadores del endpoint.
+- Disponibilidad, latencia, cuotas y costo por caso.
+- Portabilidad de skills, llamadas a herramientas y contratos de salida.
+- Cumplimiento de LFPDPPP y requisitos contractuales de los clientes antes de enviar datos reales.
 
 ---
 

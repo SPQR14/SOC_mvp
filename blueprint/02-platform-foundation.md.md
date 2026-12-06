@@ -325,11 +325,13 @@ soc-data
 
 ## CONSILIUM (IA)
 
-- Ollama
+- API de modelo fundacional (proveedor y modelo pendientes)
 
-- Qwen
+- LangGraph
 
-- Llama
+- Skills por agente
+
+- RAG obligatorio; implementación pendiente de ADR-012 y ADR-013
 
 ---
 

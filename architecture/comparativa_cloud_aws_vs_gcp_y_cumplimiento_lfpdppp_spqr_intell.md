@@ -10,9 +10,9 @@
 
 ## 1. Resumen Ejecutivo
 
-Dado que **SPQR-INTELL** está diseñado bajo una filosofía *Container-First* (Docker y Docker Compose) y *Open Source* (OpenSearch, Wazuh, TheHive, Shuffle y Ollama), la plataforma **no depende de servicios propietarios** de ningún proveedor de nube. ClickHouse se evalúa como evolución futura de PRAETORIUM y no forma parte del MVP inicial. La elección entre **Amazon Web Services (AWS)** y **Google Cloud Platform (GCP)** se reduce a tres factores críticos:
+Dado que **SPQR-INTELL** está diseñado bajo una filosofía *Container-First* (Docker y Docker Compose) y utiliza componentes *Open Source* como OpenSearch, Wazuh, TheHive y Shuffle, la estrategia de CONSILIUM ahora contempla una API de modelo fundacional externa. Su proveedor y modelo siguen pendientes, por lo que la dependencia y los costos de IA deben compararse junto con los demás servicios cloud. ClickHouse se evalúa como evolución futura de PRAETORIUM y no forma parte del MVP inicial. La elección entre **Amazon Web Services (AWS)** y **Google Cloud Platform (GCP)** se reduce a tres factores críticos:
 
-1. **Economía Unitaria (Unit Economics) para el modelo MSSP:** Costo de cómputo intensivo en RAM (principalmente OpenSearch en el MVP), GPUs para inferencia autogestionada de LLMs (Ollama) y tráfico de red (VIGILES/ingesta).
+1. **Economía Unitaria (Unit Economics) para el modelo MSSP:** Costo de cómputo intensivo en RAM (principalmente OpenSearch en el MVP), consumo y transferencia de la API de modelo de CONSILIUM, y tráfico de red (VIGILES/ingesta).
 2. **Soberanía y Residencia de Datos en México:** Disponibilidad de regiones locales en Querétaro para evitar transferencias internacionales innecesarias.
 3. **Operabilidad y Escala:** Facilidad para automatizar el aprovisionamiento de nuevos *tenants* mediante Terraform.
 
@@ -43,9 +43,11 @@ El núcleo de almacenamiento y búsqueda de logs de PRAETORIUM demanda altas can
   * **AWS VPC Traffic Mirroring:** Cobra una tarifa fija por hora por cada interfaz de red (ENI) monitoreada (~$0.015 USD/hora por ENI). Si un cliente tiene 200 máquinas virtuales, el costo fijo escala rápidamente incluso si tienen poco tráfico.
   * **GCP Packet Mirroring:** Cobra principalmente por volumen de datos procesados (~$0.01–$0.02 USD/GB) más el balanceador interno, resultando más económico en entornos con muchos servidores de bajo tráfico.
 
-### 2.4. Inferencia de CONSILIUM (Ollama + Qwen 2.5 / Llama 3)
-* **AWS:** Mayor disponibilidad de instancias con GPU bajo demanda (ej. `g5.xlarge` con NVIDIA A10G o `g6.xlarge` con L4) en múltiples regiones. Ideal si se encienden/apagan instancias por lotes.
-* **GCP:** Las instancias `g2-standard` (con **NVIDIA L4**) tienen una excelente relación costo/rendimiento para modelos de 7B a 32B parámetros. *Riesgo operativo:* Las cuotas de GPU en GCP suelen estar en cero por defecto y requieren aprobación manual de soporte, lo que puede retrasar despliegues urgentes.
+### 2.4. Inferencia de CONSILIUM mediante API
+
+La decisión vigente es consumir un modelo fundacional mediante API; no se desplegará Ollama ni se dimensionará un nodo de GPU para inferencia local. El proveedor, endpoint y modelo permanecen pendientes según ADR-018. Gemini 4 es candidato preferente a evaluar si se selecciona GCP, no una selección aprobada. Los modelos y sus ventajas y desventajas se comparan en [Evaluación de modelos de IA](../docs/evaluacion-modelos-ia.md).
+
+Para AWS y GCP se deben comparar, después de elegir proveedor, las rutas de API disponibles para el modelo candidato, su disponibilidad regional, tratamiento de datos, límites, latencia, costo por uso y egreso. No se debe asumir que el procesamiento o almacenamiento de una API ocurre en la misma región que CASTRUM.
 
 ---
 
@@ -62,7 +64,7 @@ Al operar **SPQR-INTELL** como plataforma SOC/MSSP para empresas en México, la 
 | Requisito Legal (LFPDPPP) | Implicación para SPQR-INTELL | Implementación en AWS | Implementación en GCP |
 | :--- | :--- | :--- | :--- |
 | **Soberanía y Transferencia de Datos**<br>*(Arts. 36 y 37)* | Si los logs salen de México hacia EE. UU., se configura una **transferencia internacional**, obligando al cliente a declararlo en su Aviso de Privacidad y firmar cláusulas contractuales específicas. | **Región México (Central) en Querétaro (`mx-central-1`)**. Permite mantener el 100% de los logs dentro de territorio mexicano. | **Región Querétaro (`northamerica-south1`)**. También permite residencia de datos local en México. |
-| **Uso de Servicios Gestionados de IA**<br>*(Arts. 12 y 36)* | Si usan APIs externas (Bedrock/Vertex AI) en lugar de **Ollama** local, muchos modelos solo corren en regiones de EE. UU. (`us-east-1` / `us-central1`), sacando telemetría del país. | **Ollama en EC2 dentro de `mx-central-1`** garantiza que ningún dato personal salga de México hacia terceros. | **Ollama en Compute Engine dentro de `northamerica-south1`** cumple el mismo aislamiento soberano. |
+| **Uso de APIs de modelos**<br>*(Arts. 12 y 36)* | Antes de enviar datos a una API se deben verificar el endpoint y región de procesamiento, retención, uso para entrenamiento, subprocesadores, contrato y medidas de seguridad. La ubicación de la instancia de CASTRUM no garantiza la residencia de los datos enviados a la API. | Validar para cada modelo candidato la ruta de servicio, región disponible, condiciones contractuales y transferencia de datos. No asumir que una API usada desde AWS procesa los datos en `mx-central-1`. | Validar para cada modelo candidato la ruta de servicio, región disponible, condiciones contractuales y transferencia de datos. Gemini 4 es solo candidato de evaluación y no garantiza por sí mismo procesamiento en `northamerica-south1`. |
 | **Medidas de Seguridad Técnicas**<br>*(Art. 19)* | Exige medidas administrativas, técnicas y físicas para evitar pérdida, alteración o acceso no autorizado, acordes al riesgo y desarrollo tecnológico. | Cumplimiento **ISO 27001, SOC 2 Type II**. Uso de **AWS KMS (CMEK)** para que el cliente o SPQR-INTELL controlen las llaves de cifrado. | Cumplimiento **ISO 27001, SOC 2 Type II**. Uso de **Cloud KMS (CMEK)** con cifrado en reposo por defecto en todos los discos y buckets. |
 | **Deber de Confidencialidad y Disociación**<br>*(Arts. 3 Fracc. VIII y 21)* | Obligación de guardar secreto profesional incluso tras terminar el contrato y anonimizar datos cuando sea posible. | Aislamiento por VPC/Subredes, IAM granular y un pipeline de tratamiento de datos que deberá definirse y validarse antes de indexar. Vector es solo un candidato de evaluación futura; no se presupone que esté seleccionado ni que por sí mismo satisfaga este control. | Aislamiento por Proyectos/VPC Service Controls, IAM granular y un pipeline de tratamiento de datos que deberá definirse y validarse. Vector es solo un candidato de evaluación futura; no se presupone que esté seleccionado ni que por sí mismo satisfaga este control. |
 | **Derechos ARCO, Bloqueo y Cancelación**<br>*(Arts. 3 Fracc. III, 11 y 25)* | Al terminar la relación con un cliente o ante solicitud de cancelación de un titular, los datos deben pasar a **bloqueo** (conservación sin uso activo por plazo legal) y luego suprimirse. | Políticas **ISM en OpenSearch** + **S3 Object Lock / Lifecycle Policies** para bloqueo inmutable y purga automatizada certificable. | Políticas **ISM en OpenSearch** + **Cloud Storage Bucket Lock / Retention Policies** para bloqueo y borrado automático. |
@@ -72,18 +74,18 @@ Al operar **SPQR-INTELL** como plataforma SOC/MSSP para empresas en México, la 
 
 ## 4. Estimación Comparativa de Costo Mensual (Escenario Piloto MSSP)
 
-*Escenario base: 5 clientes piloto (~500 endpoints Windows administrados por SPECULATOR mediante Wazuh Agent), ingesta promedio de 50 GB/día, retención de 90 días en caliente (4.5 TB) + 1 año en archivo (18 TB), y nodo de IA con GPU.*
+*Escenario base: 5 clientes piloto (~500 endpoints Windows administrados por SPECULATOR mediante Wazuh Agent), ingesta promedio de 50 GB/día y retención de 90 días en caliente (4.5 TB) + 1 año en archivo (18 TB). El costo de la API de IA no está incluido y requiere estimar el uso por agente.*
 
 | Componente de Infraestructura | Especificación Técnica | Costo Estimado AWS (`mx-central-1` / `us-east-1`*) | Costo Estimado GCP (`northamerica-south1`) |
 | :--- | :--- | :--- | :--- |
 | **Clúster SIEM & Analítica** *(PRAETORIUM)* | 2 nodos (16 vCPU, 64 GB RAM c/u) + 5 TB NVMe SSD (OpenSearch; ClickHouse como evolución futura) | ~$1,180 USD / mes | ~$1,090 USD / mes *(Custom VMs)* |
 | **Core SOC & SOAR** *(Wazuh, TheHive y Shuffle)* | 1 nodo (8 vCPU, 32 GB RAM) + 500 GB SSD | ~$310 USD / mes | ~$285 USD / mes |
-| **Nodo de IA** *(CONSILIUM - Ollama)* | 1 nodo con GPU (NVIDIA L4 / A10G, 24 GB VRAM) - Uso bajo demanda (12h/día) | ~$390 USD / mes | ~$340 USD / mes |
+| **API de modelo** *(CONSILIUM)* | Consumo de tokens de entrada/salida, llamadas, modelo, endpoint, región y egreso; volumen pendiente de estimación | Por cotizar | Por cotizar |
 | **Almacenamiento Frío (1 Año)** | 18 TB en Object Storage (S3 Glacier Deep Archive vs. GCS Archive) | ~$25 USD / mes *(+ costos de recuperación)* | ~$30 USD / mes *(acceso inmediato)* |
 | **Red y Transferencia (Egress)** | 1.5 TB/mes de tráfico saliente (dashboards, reportes, APIs) | ~$135 USD / mes | ~$130 USD / mes |
-| **TOTAL MENSUAL ESTIMADO** | *(Con compromisos a 1 año / CUDs o Savings Plans aplicados)* | **~$2,040 USD / mes** | **~$1,875 USD / mes** |
+| **TOTAL MENSUAL ESTIMADO** | Recalcular con tarifas vigentes; las estimaciones previas incluían inferencia local y no incluyen consumo de API | Pendiente | Pendiente |
 
-*\*Nota: Algunos servicios avanzados o instancias GPU específicas en la región recién inaugurada de Querétaro (`mx-central-1`) pueden tener disponibilidad limitada frente a `us-east-1` (Virginia), lo cual debe validarse antes del aprovisionamiento.*
+*\*Nota: La disponibilidad regional de los servicios cloud y del endpoint de modelo seleccionado debe validarse antes del aprovisionamiento y de enviar datos.*
 
 Vector y Redpanda no forman parte del stack aprobado ni del MVP. La estimación no desglosa costos para evaluarlos; si se consideran posteriormente, deberán recalcularse cómputo, almacenamiento, red y operación del escenario.
 
@@ -95,7 +97,7 @@ Vector y Redpanda no forman parte del stack aprobado ni del MVP. La estimación 
    * **Por qué:** Los *Custom Machine Types* permiten ajustar la RAM de OpenSearch y ClickHouse al milímetro sin pagar por capacidad ociosa, sus costos de red inter-zona y almacenamiento de archivo con lectura instantánea son más predecibles, y ofrece región nativa en Querétaro (`northamerica-south1`).
 2. **Recomendación por Ecosistema y Disponibilidad de Hardware (Escala Enterprise): AWS**
    * **Por qué:** Si prevén escalar agresivamente el uso de instancias con GPU bajo demanda o aprovechar procesadores ARM **Graviton** para reducir el costo por GB indexado en ClickHouse, AWS ofrece mayor profundidad de catálogo y mayor facilidad para contratar ingenieros *DevSecOps* certificados en México.
-3. **Estrategia Óptima para SPQR-INTELL (Zero Lock-In):**
+3. **Estrategia de Portabilidad Cloud:**
    * Utilizar **Terraform**, aprobado como herramienta de infraestructura como código, para hacer reproducible la definición de infraestructura. El despliegue inicial de contenedores se mantiene en **Docker Compose**; K3s no forma parte del MVP, de acuerdo con ADR-003.
-   * Terraform facilita la portabilidad de definiciones, pero no garantiza una migración entre nubes automática ni en menos de 48 horas. La migración requiere evaluar recursos específicos de cada proveedor, identidad, redes, estado de Terraform, transferencia de datos, costos y pruebas de corte. La selección de AWS o GCP sigue pendiente.
+   * La portabilidad entre AWS y GCP es una meta de diseño, no una garantía de migración automática ni un compromiso de tiempo. No se promete una migración en menos de 48 horas. Cualquier objetivo de tiempo deberá fijarse después de definir el alcance —servicios, datos, interrupción tolerable y RPO— y validarse mediante un ejercicio representativo que incluya recursos específicos del proveedor, identidad, redes, estado de Terraform, transferencia de datos, costos, corte y recuperación. La selección de AWS o GCP sigue pendiente.
    * Vector y Redpanda se mantienen como candidatos de evaluación futura, no como dependencias del escenario base. Evaluar Vector si se requiere unificar el procesamiento de telemetría o enrutarla a varios destinos. Evaluar Redpanda solo si las mediciones justifican buffering durable, replay o consumidores independientes; el promedio estimado de 50 GB diarios no basta por sí solo. Antes de incorporarlos, validar integración con Wazuh/OpenSearch, picos, pérdida tolerable, latencia, recursos, respaldos, alta disponibilidad y costo.

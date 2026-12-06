@@ -130,40 +130,23 @@ LangGraph.
 
 --------------------------------------------------------------------------------
 
-### 5. Modelos Base
-#### Runtime Autogestionado
+### 5. Modelo Fundacional mediante API
 
-Ollama.
+CONSILIUM consumirá un modelo fundacional mediante API. No se implementará Ollama ni inferencia local. El proveedor, endpoint, modelo y versión siguen pendientes según ADR-018.
 
---------------------------------------------------------------------------------
+#### Skills por Agente
 
-#### Objetivo
-Ejecutar modelos en infraestructura cloud controlada por SPQR-INTELL, sin depender de APIs de modelos administradas por terceros. El cómputo y almacenamiento utilizados en AWS o GCP sí generan costos.
+Las skills se definirán en la aplicación e incluirán propósito, instrucciones, herramientas permitidas, fuentes de datos autorizadas, formato de entrada y salida, controles de aprobación y pruebas. Los permisos se harán cumplir fuera del modelo.
 
---------------------------------------------------------------------------------
+#### Capacidades por Evaluar
 
-#### Modelos Iniciales
-##### Qwen 2.5
-Uso principal:
-*  Triage.
-*  Clasificación.
-*  Búsqueda contextual.
+- OPTIO: triage, clasificación y priorización.
+- EXPLORATOR: análisis de evidencia, investigación y generación de consultas.
+- ARCHITECTUS: generación y revisión de reglas de detección.
+- SCRIBA: reportes y explicaciones técnicas.
+- TABULARIUS: consulta de conocimiento mediante RAG, una vez resueltas las decisiones de almacenamiento vectorial y embeddings.
 
---------------------------------------------------------------------------------
-
-##### Llama 3
-Uso principal:
-*  Reporting.
-*  Explicaciones.
-*  Generación de contenido técnico. <comment-tag>Error de dimensionamiento y concurrencia: Ejecutar simultáneamente dos familias de modelos distintos (Qwen 2.5 y Llama 3) en Ollama sobre un servidor con 32 GB de RAM (como se definió en CASTRUM) provocará intercambio constante de modelos en memoria (model swapping), latencias altas y posibles caídas por falta de VRAM/RAM. Es mucho más eficiente estandarizar un único modelo base robusto (ej. Qwen 2.5 14B/32B o Llama 3.1/3.3 cuantizado) especializado mediante System Prompts, herramientas y adaptadores LoRA según el rol del agente.</comment-tag>
-
---------------------------------------------------------------------------------
-
-##### Alternativas Futuras
-*  DeepSeek
-*  Mixtral
-*  Claude
-*  Gemini
+Los modelos candidatos y sus ventajas y desventajas para SPQR-INTELL están en [Evaluación de modelos de IA](../docs/evaluacion-modelos-ia.md). Gemini 4 es candidato preferente a evaluar si se selecciona GCP; no está aprobado.
 
 --------------------------------------------------------------------------------
 
@@ -636,9 +619,9 @@ Un agente nunca debe mezclar información entre tenants. <comment-tag>A nivel de
 
 ### 21. Criterios de Aceptación
 CONSILIUM se considerará implementado cuando:
-*  [ ] Ollama esté operativo.
+*  [ ] Se haya seleccionado y aprobado el proveedor, endpoint y modelo de API, y se validen las condiciones de tratamiento de datos.
 *  [ ] Exista arquitectura multiagente.
-*  [ ] Exista estrategia RAG.
+*  [ ] Exista RAG operativo para los agentes que consulten conocimiento documental, con ADR-012 y ADR-013 aprobadas.
 *  [ ] Exista integración con PRAETORIUM.
 *  [ ] Exista integración con IR.
 *  [ ] Exista integración con LEGATUS.

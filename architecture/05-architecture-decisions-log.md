@@ -14,7 +14,7 @@ Superseded by ADR-016
 
 Referencia:
 
-ADR-001-local-first-strategy.md
+[ADR-001-SUP-local-first-strategy.md](adr/ADR-001-SUP-local-first-strategy.md)
 
 ---
 
@@ -28,7 +28,7 @@ Estado:
 
 Referencia:
 
-ADR-002-docker-compose-platform.md
+[ADR-002-docker-compose-platform.md](adr/ADR-002-docker-compose-platform.md)
 
 ---
 
@@ -42,7 +42,7 @@ Estado:
 
 Referencia:
 
-ADR-003-no-kubernetes-initially.md
+[ADR-003-no-kubernetes-initially.md](adr/ADR-003-no-kubernetes-initially.md)
 
 ---
 
@@ -56,7 +56,7 @@ Estado:
 
 Referencia:
 
-ADR-004-wazuh-as-primary-siem.md
+[ADR-004-wazuh-as-primary-siem.md](adr/ADR-004-wazuh-as-primary-siem.md)
 
 ---
 
@@ -70,7 +70,7 @@ Estado:
 
 Referencia:
 
-ADR-005-opensearch-as-data-platform.md
+[ADR-005-opensearch-as-data-platform.md](adr/ADR-005-opensearch-as-data-platform.md)
 
 ---
 
@@ -84,7 +84,7 @@ Estado:
 
 Referencia:
 
-ADR-006-suricata-zeek-stack.md
+[ADR-006-suricata-zeek-stack.md](adr/ADR-006-suricata-zeek-stack.md)
 
 ---
 
@@ -98,7 +98,7 @@ Estado:
 
 Referencia:
 
-ADR-007-thehive-cortex-ir.md
+[ADR-007-thehive-cortex-ir.md](adr/ADR-007-thehive-cortex-ir.md)
 
 ---
 
@@ -112,7 +112,7 @@ Estado:
 
 Referencia:
 
-ADR-008-shuffle-as-soar.md
+[ADR-008-shuffle-as-soar.md](adr/ADR-008-shuffle-as-soar.md)
 
 ---
 
@@ -122,11 +122,11 @@ ADR-008-shuffle-as-soar.md
 
 Estado:
 
-✅ Accepted
+Superseded by ADR-018
 
 Referencia:
 
-ADR-009-local-ai-with-ollama.md
+[ADR-009-SUP-local-ai-with-ollama.md](adr/ADR-009-SUP-local-ai-with-ollama.md)
 
 ---
 
@@ -140,7 +140,7 @@ Estado:
 
 Referencia:
 
-ADR-010-multi-agent-architecture.md
+[ADR-010-multi-agent-architecture.md](adr/ADR-010-multi-agent-architecture.md)
 
 ---
 
@@ -154,7 +154,7 @@ Estado:
 
 Referencia:
 
-ADR-011-rag-mandatory.md
+[ADR-011-rag-mandatory.md](adr/ADR-011-rag-mandatory.md)
 
 ---
 
@@ -168,7 +168,7 @@ Pendiente.
 
 Referencia:
 
-ADR-012-vector-database-selection.md
+[ADR-012-vector-database-selection.md](adr/ADR-012-vector-database-selection.md)
 
 ---
 
@@ -180,7 +180,7 @@ Pendiente.
 
 Referencia:
 
-ADR-013-embedding-model-strategy.md
+[ADR-013-embedding-model-strategy.md](adr/ADR-013-embedding-model-strategy.md)
 
 ---
 
@@ -192,7 +192,7 @@ Pendiente.
 
 Referencia:
 
-ADR-014-cloud-development-and-testing-strategy.md
+[ADR-014-cloud-development-and-testing-strategy.md](adr/ADR-014-cloud-development-and-testing-strategy.md)
 
 ---
 
@@ -204,7 +204,7 @@ Pendiente.
 
 Referencia:
 
-ADR-015-threat-intelligence-platform-selection.md
+[ADR-015-threat-intelligence-platform-selection.md](adr/ADR-015-threat-intelligence-platform-selection.md)
 
 ---
 
@@ -218,7 +218,7 @@ Estado:
 
 Referencia:
 
-ADR-016-cloud-first-strategy.md
+[ADR-016-cloud-first-strategy.md](adr/ADR-016-cloud-first-strategy.md)
 
 ---
 
@@ -232,4 +232,20 @@ Estado:
 
 Referencia:
 
-ADR-017-platform-nomenclature.md
+[ADR-017-platform-nomenclature.md](adr/ADR-017-platform-nomenclature.md)
+
+---
+
+# ADR-018
+
+## CONSILIUM: Foundation Model API
+
+Estado:
+
+✅ Accepted
+
+Referencia:
+
+[ADR-018-consilium-foundation-model-api.md](adr/ADR-018-consilium-foundation-model-api.md)
+
+Alcance adicional: el acceso a nubes de clientes se media mediante conectores aislados por tenant; el modelo no recibe credenciales ni accede directamente a sus cuentas.

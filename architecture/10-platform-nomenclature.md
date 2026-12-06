@@ -436,12 +436,10 @@ Capa de Inteligencia Artificial.
 ### Componentes Base
 
 ```text
-Ollama
-
+API de modelo fundacional (proveedor/modelo pendientes)
 LangGraph
-
-RAG
-
+Skills por agente
+RAG (obligatorio; implementación pendiente de ADR-012 y ADR-013)
 Knowledge Base
 ```
 

@@ -54,9 +54,9 @@ OpenSearch
 
 Wazuh Dashboard
 
-Agentes Wazuh
-
 ```
+
+Los agentes Wazuh pertenecen a los activos de SPECULATOR y, para la ruta de telemetría de VIGILES, al host de los sensores. No son componentes internos de PRAETORIUM: recolectan los logs locales seleccionados y los envían al Wazuh Manager.
 
 ---
 
@@ -65,40 +65,21 @@ Agentes Wazuh
 ```mermaid
 
 flowchart LR
+    Endpoints["Windows y Linux"] --> EndpointAgent["Wazuh Agent<br/>SPECULATOR"]
+    EndpointAgent --> Manager["Wazuh Manager"]
 
-A[Windows]
+    SuricataLogs["Suricata EVE JSON"] --> SensorAgent["Wazuh Agent<br/>en sensor VIGILES"]
+    ZeekLogs["Zeek logs<br/>formato compatible por validar"] --> SensorAgent
+    SensorAgent --> Manager
 
---> W[Wazuh Manager]
-
-B[Linux]
-
---> W
-
-C[Suricata]
-
---> W
-
-D[Zeek]
-
---> W
-
-W
-
---> O[OpenSearch]
-
-O
-
---> D1[Dashboards]
-
-O
-
---> H[Threat Hunting]
-
-O
-
---> IR[Incident Response]
+    Manager --> OpenSearch["OpenSearch"]
+    OpenSearch --> Dashboards["Dashboards"]
+    OpenSearch --> Hunting["Threat Hunting"]
+    OpenSearch --> IR["Incident Response"]
 
 ```
+
+La recolección de logs de Suricata y Zeek mediante el agente del sensor es la ruta recomendada para el MVP, sujeta a una prueba de integración. Deben validarse formatos, decodificación, reglas, volumen y retención; no se asume que todos los logs crudos queden indexados automáticamente en OpenSearch.
 
 ---
 

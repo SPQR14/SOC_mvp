@@ -18,11 +18,13 @@ Consulta la fuente correspondiente antes de proponer o realizar cambios:
 |---|---|
 | Tecnologías, estado, versiones y roadmap | [Technology Stack](../architecture/01-technology-stack.md) |
 | Nombres oficiales, responsabilidades y convenciones | [Platform Nomenclature](../architecture/10-platform-nomenclature.md) |
+| Siglas y términos del proyecto | [Glosario SPQR-INTELL](glosario.md) |
+| Comparación de modelos fundacionales | [Evaluación de modelos de IA](evaluacion-modelos-ia.md) |
 | Visión, objetivos, capacidades y contexto de producto | [Blueprint](../blueprint/) |
-| Decisiones arquitectónicas aprobadas o pendientes | [ADRs](../architecture/) |
+| Decisiones arquitectónicas aprobadas o pendientes | [ADRs](../architecture/adr/README.md) |
 | Topología conceptual de CASTRUM | [Platform Topology](../docker/01-platform-topology.md) |
 
-Si hay diferencias entre un resumen y un ADR, verifica el estado del ADR y si existe una decisión posterior que lo sustituye. El ADR-016 establece Cloud First y reemplaza la estrategia histórica Local First del ADR-001. Para nomenclatura, la fuente normativa es `architecture/10-platform-nomenclature.md`.
+Si hay diferencias entre un resumen y un ADR, verifica el estado del ADR y si existe una decisión posterior que lo sustituye. [ADR-016](../architecture/adr/ADR-016-cloud-first-strategy.md) establece Cloud First y reemplaza la estrategia histórica Local First de [ADR-001-SUP](../architecture/adr/ADR-001-SUP-local-first-strategy.md). [ADR-018](../architecture/adr/ADR-018-consilium-foundation-model-api.md) sustituye la estrategia de runtime local de [ADR-009-SUP](../architecture/adr/ADR-009-SUP-local-ai-with-ollama.md). Para nomenclatura, la fuente normativa es `architecture/10-platform-nomenclature.md`.
 
 ## Nomenclatura SPQR-INTELL
 
@@ -37,7 +39,7 @@ Los nombres romanos identifican capacidades arquitectónicas, no productos tecno
 | **CENTURIO** | Motor e ingeniería de detección | Sigma, MITRE ATT&CK y reglas de detección |
 | **TRIBUNUS** | Respuesta a incidentes | TheHive y Cortex |
 | **LEGATUS** | Automatización y orquestación de respuesta | Shuffle |
-| **CONSILIUM** | Inteligencia artificial multiagente | Ollama, Qwen, Llama y LangGraph |
+| **CONSILIUM** | Inteligencia artificial multiagente | LangGraph y skills por agente; API de modelo fundacional, proveedor y modelo pendientes |
 | **IMPERIUM** | Gobierno, controles y MSSP | Capacidad transversal; no representa por sí sola un producto o contenedor |
 
 Agentes de CONSILIUM:
@@ -52,27 +54,31 @@ Investigation no es un agente separado: corresponde a EXPLORATOR. QA no es un ag
 
 ## Decisiones y Límites Vigentes
 
-- **Cloud First:** la primera implementación operativa será en la nube. El proveedor y los servicios gestionados siguen pendientes de selección.
-- **Contenedores:** Docker y Docker Compose forman parte de CASTRUM. Kubernetes, K3s y OpenShift están fuera del alcance inicial.
+- **Cloud First:** la primera implementación operativa será en la nube. El proveedor y los servicios gestionados siguen pendientes de selección. La portabilidad entre AWS y GCP es una meta, no una garantía de migración ni un plazo comprometido.
+- **Contenedores:** Docker y Docker Compose forman parte de CASTRUM. Kubernetes, K3s y OpenShift están fuera del alcance inicial; K3s solo se reevaluará si hay necesidades operativas demostrables que Docker Compose no cubra.
 - **Infraestructura como código:** Terraform está aprobado para gestionar infraestructura. Su aprobación no significa que los entornos, módulos o despliegues estén implementados; el proveedor cloud sigue pendiente.
+- **CONSILIUM:** no se implementará Ollama. [ADR-018](../architecture/adr/ADR-018-consilium-foundation-model-api.md) establece el consumo de un modelo fundacional mediante API y skills portables por agente; proveedor, endpoint y modelo siguen pendientes. El modelo no tendrá acceso directo a las cuentas cloud de clientes: las consultas pasarán por conectores por tenant con permisos mínimos, y solo se enviará contexto autorizado y minimizado. Si el proveedor del modelo difiere de la nube del cliente, se debe aprobar explícitamente la transferencia de datos. Gemini 4 es candidato preferente a evaluar si se selecciona GCP, no una selección aprobada.
+- **RAG:** requisito arquitectónico obligatorio para agentes que consulten conocimiento documental. La base vectorial y el modelo de embeddings siguen pendientes por ADR-012 y ADR-013; la Fase 1 de TABULARIUS no debe iniciar implementación operativa hasta cerrar esas decisiones, seleccionar la API de modelo y validar privacidad, aislamiento por tenant y trazabilidad.
 - **PRAETORIUM:** Wazuh y OpenSearch son la base inicial. ClickHouse es una evolución analítica futura y no forma parte del MVP inicial.
 - **SPECULATOR:** la implementación actual es Wazuh Agent. Un agente propio de kernel es una propuesta futura, no una decisión aprobada para el MVP.
-- **VIGILES:** Suricata y Zeek son las tecnologías seleccionadas. La ubicación de los sensores y el método de captura dependen del entorno y aún requieren diseño.
-- **Pipeline de telemetría:** Vector es candidato de evaluación futura para procesar y enrutar eventos de VIGILES. Redpanda es candidato futuro si las mediciones justifican buffering durable, replay o varios consumidores. Ninguno forma parte del stack aprobado o del MVP.
-- **CONSILIUM:** Ollama es el runtime autogestionado documentado. RAG es un requisito arquitectónico; la base vectorial y el modelo de embeddings siguen pendientes de decisión.
+- **VIGILES:** Suricata y Zeek son las tecnologías seleccionadas. La ruta recomendada para el MVP recolecta sus logs mediante Wazuh Agent en el sensor, Wazuh Manager y OpenSearch; debe validarse con una prueba de integración y no cambia la responsabilidad de detección de VIGILES.
+- **Captura de red:** SPAN y TAP aplican a redes físicas cuando estén disponibles y autorizados; no son la topología predeterminada de producción cloud. AWS Traffic Mirroring y Google Cloud Packet Mirroring quedan como evaluaciones futuras, condicionadas a la selección del proveedor y a una prueba de cobertura.
+- **Pipeline de telemetría:** Filebeat y Vector son candidatos futuros para recolección y procesamiento de logs; Metricbeat para métricas; Redpanda para buffering durable, replay o varios consumidores. Ninguno forma parte del MVP. Su evaluación debe justificarse con mediciones y evitar colectores redundantes.
 - **MSSP:** el aislamiento por tenant, el control de acceso, la auditoría y la segregación de datos son objetivos de diseño; no asumir que ya están implementados.
 - **CASTRUM:** los perfiles de capacidad y objetivos de recuperación son referencias que deben validarse. La cantidad final de hosts no está fijada.
 
 ## Reglas para Asistentes de IA
 
 1. Revisa las fuentes de verdad relevantes antes de responder o editar.
-2. Usa la nomenclatura SPQR-INTELL como identidad funcional y nombra las herramientas como implementaciones.
-3. Distingue claramente entre aprobado, pendiente, futuro, propuesto y desplegado/validado.
-4. No conviertas una propuesta de blueprint en una decisión aprobada si no está respaldada por un ADR vigente.
-5. No inventes tecnologías, proveedores, dominios, topologías de captura ni detalles de configuración.
-6. Conserva los ADR existentes salvo que el usuario solicite expresamente modificarlos.
-7. Si las fuentes se contradicen o falta una decisión necesaria, señala la discrepancia antes de asumir una solución.
-8. Mantén los cambios acotados, actualiza la documentación directamente relacionada y valida enlaces, tablas y diagramas afectados.
+2. Consulta [el glosario](glosario.md) para interpretar siglas y términos del proyecto; conserva sus definiciones contextualizadas.
+3. Usa la nomenclatura SPQR-INTELL como identidad funcional y nombra las herramientas como implementaciones.
+4. Distingue claramente entre aprobado, pendiente, futuro, propuesto y desplegado/validado.
+5. No conviertas una propuesta de blueprint en una decisión aprobada si no está respaldada por un ADR vigente.
+6. No inventes tecnologías, proveedores, dominios, topologías de captura ni detalles de configuración.
+7. Conserva los ADR existentes salvo que el usuario solicite expresamente modificarlos.
+8. Si las fuentes se contradicen o falta una decisión necesaria, señala la discrepancia antes de asumir una solución.
+9. Mantén los cambios acotados, actualiza la documentación directamente relacionada y valida enlaces, tablas y diagramas afectados.
+10. Cuando encuentres una herramienta mencionada que no esté aprobada, regístrala en Technology Stack como evaluación futura con descripción, beneficio potencial y etapa ideal; no la presentes como parte del MVP ni como decisión aprobada.
 
 ## Mantenimiento
 

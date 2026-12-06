@@ -46,7 +46,7 @@ CASTRUM comprende el plano de cómputo que ejecuta los servicios contenedorizado
 - **Punto de entrada:** Traefik recibe las conexiones publicadas y las dirige a los servicios internos autorizados.
 - **Servicios de seguridad y datos:** PRAETORIUM recibe telemetría de SPECULATOR y VIGILES; CENTURIO mantiene la lógica de detección que consume la telemetría.
 - **Servicios de operación:** TRIBUNUS y LEGATUS gestionan casos, análisis y automatización.
-- **Servicios de inteligencia:** CONSILIUM ejecuta Ollama y LangGraph con los modelos aprobados Qwen y Llama. Su consumo de CPU, RAM y, cuando aplique, aceleración de cómputo debe validarse con pruebas de carga.
+- **Servicios de inteligencia:** CONSILIUM ejecuta LangGraph y skills por agente dentro de CASTRUM y consume un modelo fundacional mediante una API externa. El modelo no accede directamente a cuentas cloud de clientes; las consultas pasan por un conector por tenant con permisos mínimos. El proveedor, modelo, endpoint, región y condiciones de datos siguen pendientes. No se dimensiona CASTRUM para inferencia local con GPU.
 - **Servicios de soporte de CASTRUM:** Step-CA emite certificados para identidades internas; Docker Secrets entrega secretos a los servicios que los requieren.
 - **Almacenamiento persistente:** conserva índices, casos, configuración, material criptográfico y respaldos según su criticidad.
 - **Fuentes externas de telemetría:** los endpoints administrados por Wazuh Agent reportan a PRAETORIUM. Los sensores Suricata y Zeek requieren una fuente de tráfico visible; el mecanismo de captura o mirroring depende del entorno y sigue sujeto a validación.
@@ -58,6 +58,8 @@ flowchart TB
     Endpoints["Endpoints con SPECULATOR<br/>Wazuh Agent"]
     Traffic["Tráfico de red visible para los sensores"]
     Persistent["Almacenamiento persistente<br/>y destino de respaldo separados"]
+    CustomerCloud["Cuenta/proyecto cloud del cliente<br/>AWS o GCP"]
+    TenantConnector["Conector por tenant<br/>permisos mínimos; ubicación por definir"]
 
     subgraph CASTRUM["CASTRUM: plano principal de cómputo"]
         Proxy["Traefik"]
@@ -71,11 +73,14 @@ flowchart TB
             Detection["CENTURIO<br/>Sigma, ATT&CK y reglas"]
             Cases["TRIBUNUS<br/>TheHive y Cortex"]
             Automation["LEGATUS<br/>Shuffle"]
-            AI["CONSILIUM<br/>Ollama, Qwen, Llama,<br/>LangGraph"]
+            AI["CONSILIUM<br/>LangGraph, skills por agente,<br/>RAG"]
         end
 
     end
 
+    ModelAPI["API de modelo fundacional<br/>Proveedor y modelo pendientes"]
+    CustomerCloud <-->|consultas autorizadas| TenantConnector
+    TenantConnector <-->|contexto mínimo autorizado| AI
     Operators --> Proxy
     Admins --> Management
     Proxy --> Data
@@ -90,6 +95,8 @@ flowchart TB
     Data <--> AI
     Cases <--> AI
     Automation <--> AI
+    AI -->|contexto mínimo autorizado| ModelAPI
+    ModelAPI -->|respuestas| AI
     CA --> Proxy
     CA --> Data
     CA --> Cases
@@ -103,7 +110,7 @@ flowchart TB
     CA --> Persistent
 ```
 
-El diagrama es lógico: no establece que cada capacidad corresponda a un contenedor, que todos los servicios compartan host ni que el tráfico de red llegue a VIGILES mediante un mecanismo ya seleccionado. ClickHouse no aparece como servicio desplegado porque está en evaluación avanzada y fuera del MVP inicial.
+El diagrama es lógico: no establece que cada capacidad corresponda a un contenedor, que todos los servicios compartan host ni que el tráfico de red llegue a VIGILES mediante un mecanismo ya seleccionado. El conector por tenant y su ubicación son conceptuales; su identidad, despliegue y alcance requieren diseño por proveedor. El modelo no se conecta directamente a la nube del cliente ni recibe credenciales. La API se representa fuera de CASTRUM; su proveedor y endpoint están pendientes. No se deben enviar datos de clientes hasta aprobar los controles de privacidad y tratamiento correspondientes. ClickHouse no aparece como servicio desplegado porque está en evaluación avanzada y fuera del MVP inicial.
 
 ## 5. Topología Lógica
 
@@ -119,7 +126,8 @@ flowchart LR
     Cent["CENTURIO<br/>Sigma, ATT&CK y reglas"]
     Trib["TRIBUNUS<br/>TheHive y Cortex"]
     Leg["LEGATUS<br/>Shuffle"]
-    Cons["CONSILIUM<br/>Ollama y LangGraph"]
+    Cons["CONSILIUM<br/>LangGraph y skills por agente"]
+    ModelAPI["API de modelo fundacional<br/>Pendiente de selección"]
     Scriba["SCRIBA<br/>Reporting"]
     Imperium["IMPERIUM<br/>Gobierno y controles MSSP"]
 
@@ -131,6 +139,7 @@ flowchart LR
     Prae <--> Cons
     Trib <--> Cons
     Leg <--> Cons
+    Cons <--> ModelAPI
     Cons --> Scriba
     Imperium -.-> Spec
     Imperium -.-> Vig
@@ -305,7 +314,8 @@ La recuperación debe verificar acceso, segmentación, certificados, integridad 
 
 ## 16. Riesgos
 
-- **Dimensionamiento insuficiente:** OpenSearch, retención histórica, telemetría de red y modelos de CONSILIUM pueden competir por recursos. Mitigación: pruebas de carga y seguimiento de capacidad.
+- **Dimensionamiento o presupuesto insuficientes:** OpenSearch, retención histórica, telemetría de red y consumo de la API de CONSILIUM pueden exceder las estimaciones. Mitigación: pruebas de carga, medición de tokens y costos por caso, y seguimiento de capacidad y egreso.
+- **Exposición de datos mediante la API de modelo:** las solicitudes pueden procesarse fuera del entorno operado por SPQR-INTELL. Mitigación: aprobar clasificación y minimización de datos, residencia, retención, uso para entrenamiento, subprocesadores y controles multi-tenant antes de producción.
 - **Punto único de falla:** el diseño vigente no establece alta disponibilidad ni distribución de servicios entre varios hosts. Mitigación: documentar el impacto y decidir resiliencia con base en los requisitos del servicio.
 - **Visibilidad de VIGILES:** Suricata y Zeek solo detectan tráfico que puedan observar; el mecanismo de captura depende del entorno. Mitigación: validar fuentes y cobertura antes de aceptar la capacidad de red.
 - **Pérdida o corrupción de datos:** índices, casos y evidencias son críticos. Mitigación: respaldos separados, retención definida y pruebas de restauración.

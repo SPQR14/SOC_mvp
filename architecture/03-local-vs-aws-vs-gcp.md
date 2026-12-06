@@ -16,7 +16,13 @@ AWS y GCP son las opciones candidatas. La selección final del proveedor queda p
 
 Comparar AWS y GCP para desplegar la plataforma directamente en la nube, sin una fase inicial de operación on-premise.
 
-La arquitectura debe conservar portabilidad entre proveedores y evitar que servicios propietarios sean dependencias críticas.
+La arquitectura busca conservar portabilidad entre proveedores y evitar que servicios propietarios sean dependencias críticas cuando exista una alternativa viable. Esta es una meta de diseño, no una garantía de migración automática ni un compromiso de tiempo de migración.
+
+## Portabilidad y Migración
+
+Terraform y los contenedores ayudan a reproducir infraestructura y aplicaciones, pero no hacen portables por sí solos el estado, los datos, las identidades, las redes, los secretos ni las integraciones específicas de cada proveedor.
+
+No existe una promesa de migración entre AWS y GCP en menos de 48 horas. Cualquier objetivo de tiempo deberá definirse después de precisar el alcance de la migración —servicios, datos, interrupción tolerable y RPO— y validarse mediante un ejercicio representativo de provisión, transferencia, corte y recuperación. Hasta entonces, el tiempo de migración permanece por determinar.
 
 ---
 

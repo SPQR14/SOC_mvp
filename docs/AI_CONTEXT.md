@@ -29,7 +29,7 @@ Si hay diferencias entre un resumen y un ADR, verifica el estado del ADR y si ex
 
 ## Nomenclatura SPQR-INTELL
 
-Los nombres romanos identifican capacidades arquitectónicas, no productos tecnológicos.
+Los nombres romanos identifican capacidades arquitectónicas, no productos tecnológicos. En blueprints, la capacidad SPQR debe seguir como identidad principal; se permiten nombres de herramientas y detalles técnicos en secciones de implementación, con su estado claramente indicado.
 
 | Capacidad | Responsabilidad | Implementación o estado documentado |
 |---|---|---|
@@ -50,6 +50,8 @@ Agentes de CONSILIUM:
 - **ARCHITECTUS:** ingeniería de detección y validación de calidad (QA).
 - **SCRIBA:** reporting.
 - **TABULARIUS:** recuperación de conocimiento y RAG.
+
+Las anotaciones sobre opciones técnicas aún no aprobadas se mantienen como evaluaciones pendientes en [CONSILIUM, sección 22](../blueprint/08-ai-layer.md#22-evaluaciones-pendientes); no deben interpretarse como decisiones de tecnología.
 
 Investigation no es un agente separado: corresponde a EXPLORATOR. QA no es un agente separado: corresponde a ARCHITECTUS.
 

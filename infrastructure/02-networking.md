@@ -3,26 +3,68 @@
 ## Estado
 
 ```text
-Diseño pendiente
+Diseño de referencia; implementación por proveedor pendiente
 ```
 
 ## Alcance
 
-Definir la topología de red para los servicios de CASTRUM, las fuentes de telemetría y los conectores por tenant. Este documento no aprueba una topología específica de AWS o GCP.
+Definir los requisitos de segmentación y comunicación de CASTRUM, sus fuentes de telemetría y los conectores por tenant. Este documento establece límites y flujos lógicos; no es una configuración ejecutable y no aprueba una topología específica de AWS o GCP.
 
-## Decisiones vigentes
+## Decisiones y límites vigentes
 
 - La plataforma operativa será Cloud First; AWS y GCP siguen en evaluación según [ADR-016](../architecture/adr/ADR-016-cloud-first-strategy.md).
-- El mecanismo de captura cloud para VIGILES depende del proveedor y sigue sujeto a evaluación y validación de cobertura.
-- El acceso de CONSILIUM a entornos de clientes debe mediarse mediante conectores por tenant; el modelo no recibe credenciales ni accede directamente a las cuentas.
+- Las redes lógicas de referencia son `soc-external`, `soc-management`, `soc-apps` y `soc-data`, según la [topología de CASTRUM](01-platform-topology.md).
+- Traefik es el punto de entrada para los servicios publicados. OpenSearch, Wazuh Manager, bases de datos y servicios internos no se exponen directamente.
+- La administración de la plataforma se restringe a operadores autorizados y no comparte el acceso destinado a usuarios o clientes.
+- SPECULATOR y VIGILES son fuentes independientes que envían telemetría a PRAETORIUM. El mecanismo para que VIGILES observe tráfico cloud depende del proveedor y debe validarse antes de aceptar su cobertura.
+- CONSILIUM accede a entornos de clientes mediante conectores por tenant con permisos mínimos. El modelo no recibe credenciales ni se conecta directamente a las cuentas.
+- No se han definido puertos, CIDR, subredes, zonas, rutas, VPN, peering ni servicios administrados. No deben inferirse del diagrama conceptual.
 
-## Temas por definir
+## Segmentación lógica
 
-- VPC/VNet, subredes, zonas y rutas.
-- Separación entre administración, servicios, datos e ingesta.
-- Reglas de entrada y salida, conectividad privada y egreso a APIs.
-- Identidad, alcance y ubicación de los conectores por tenant.
-- Origen de tráfico y método de captura para VIGILES en cada entorno.
+| Red lógica | Uso | Límite de exposición |
+|---|---|---|
+| `soc-external` | Entrada de operadores y usuarios a los servicios publicados. | Termina en Traefik; no proporciona acceso directo a servicios de datos o administración. |
+| `soc-management` | Administración del host y de los servicios. | Solo operadores autorizados; no es una red de acceso para clientes. El método concreto de acceso queda pendiente. |
+| `soc-apps` | Integración entre servicios de aplicación de SPQR-INTELL. | Permite solo las comunicaciones requeridas entre capas; no implica confianza automática entre servicios. |
+| `soc-data` | Acceso a OpenSearch y a los componentes de datos que lo requieran. | Restringida a identidades y servicios autorizados; no se publica hacia Internet. |
+
+Estos nombres describen zonas lógicas y no requieren una correspondencia uno a uno con subredes cloud. La traducción a VPC/VNet, subredes, grupos de seguridad, firewalls y políticas de rutas se hará cuando se seleccione proveedor y topología.
+
+## Flujos de referencia
+
+| Origen | Destino | Requisito |
+|---|---|---|
+| Operadores y usuarios autorizados | Traefik | Publicar solo las interfaces aprobadas y proteger el acceso con TLS y autenticación. |
+| Traefik | Wazuh Dashboard, TheHive y Shuffle, según autorización | Enrutar a los servicios aprobados; no publicar sus puertos de datos o administración. |
+| Endpoints con Wazuh Agent | PRAETORIUM / Wazuh | Permitir únicamente el flujo de ingesta requerido por la configuración aprobada de Wazuh. Los puertos concretos quedan pendientes. |
+| Sensores de VIGILES | PRAETORIUM | Transportar los eventos de Suricata y Zeek por un canal definido y protegido; validar volumen, pérdida y continuidad. |
+| Servicios de aplicación | PRAETORIUM / OpenSearch | Acceso desde las identidades y servicios que lo requieran, con autorización además de segmentación de red. |
+| CONSILIUM | API del modelo fundacional | Egreso controlado al proveedor aprobado; minimizar los datos enviados y no exponer credenciales al modelo. El proveedor sigue pendiente según ADR-018. |
+| Conector por tenant | Cuenta o proyecto cloud del cliente | Consultar solo fuentes autorizadas con identidad y permisos mínimos. Mecanismo de identidad, rutas y ubicación quedan pendientes por proveedor y tenant. |
+| Administradores autorizados | Plano de administración | Acceso restringido y auditable. No habilitar administración pública directa como valor predeterminado. |
+
+Los flujos son requisitos conceptuales, no reglas de firewall listas para desplegar. Toda comunicación no documentada debe permanecer deshabilitada hasta que se justifique y apruebe.
+
+## Controles de diseño
+
+- Aplicar mínimo privilegio a las rutas de red y a las identidades de servicio; la segmentación no sustituye autenticación ni autorización.
+- Evitar exposición pública de OpenSearch, Wazuh Manager, bases de datos, interfaces administrativas y almacenamiento.
+- Limitar el egreso a dependencias aprobadas, incluidas actualizaciones, APIs externas y servicios de identidad; registrar el propósito y responsable de cada excepción.
+- Proteger con TLS las conexiones publicadas y las comunicaciones internas que lo requieran. La política de certificados se define en la [topología](01-platform-topology.md).
+- Mantener DNS de servicios en un espacio privado controlado y evitar que los nombres internos revelen información sensible.
+- Para cada tenant, documentar fuentes autorizadas, identidad del conector, permisos, destinos, límites de consulta y registro de actividad. No compartir credenciales entre tenants.
+- Validar que la captura de VIGILES cubra el tráfico esperado; SPAN/TAP, Traffic Mirroring y Packet Mirroring no se consideran mecanismos elegidos por este documento.
+
+## Pendiente antes del despliegue cloud
+
+- Seleccionar AWS o GCP, región y modelo de cuentas/proyectos y entornos.
+- Definir VPC/VNet, subredes, zonas, CIDR, rutas, controles de entrada/salida y acceso administrativo.
+- Aprobar la matriz de puertos y protocolos por servicio y confirmar la compatibilidad con los agentes y sensores.
+- Elegir conectividad con clientes y mecanismo de identidad de los conectores por tenant.
+- Validar el método de captura y cobertura de VIGILES en los entornos objetivo.
+- Definir DNS, emisión y renovación de certificados, monitoreo de red, alertas y evidencia de auditoría.
+- Probar segmentación, egreso, exposición y aislamiento por tenant antes de producción.
 
 ## Referencias
 
@@ -30,3 +72,5 @@ Definir la topología de red para los servicios de CASTRUM, las fuentes de telem
 - [Arquitectura de referencia](../architecture/04-reference-architecture.md)
 - [Privacidad y protección de datos](../architecture/06-privacy-and-data-protection.md)
 - [Comparación de proveedores cloud](../docs/evaluations/cloud-provider-comparison-and-lfpdppp.md)
+- [ADR-016: estrategia Cloud First](../architecture/adr/ADR-016-cloud-first-strategy.md)
+- [ADR-018: modelo fundacional mediante API](../architecture/adr/ADR-018-consilium-foundation-model-api.md)

@@ -1,8 +1,6 @@
 # CASTRUM: Fundamentos de Plataforma
 
-> Este documento define los requisitos de cómputo, redes, almacenamiento y operación de la plataforma SOC en la nube.
-
->
+> Este documento define los requisitos de cómputo, redes, almacenamiento y operación de la primera implementación operativa cloud de CASTRUM. La posible oferta on-premise para clientes con restricciones de uso de la nube se evalúa como una modalidad futura y no forma parte del despliegue inicial aprobado.
 
 > Constituye la base sobre la que se desplegarán todas las capacidades futuras del sistema.
 
@@ -70,7 +68,7 @@ Orientado a operación continua.
 
 | Red | 1 Gbps |
 
-| Backup | Volumen o almacenamiento cloud independiente |
+| Backup | Cloud First: almacenamiento cloud independiente del volumen primario. On-premise para clientes: destino local dedicado, como NAS, únicamente como opción en evaluación. |
 
 ---
 
@@ -90,9 +88,11 @@ Hasta 10 clientes pequeños.
 
 | Red | 10 Gbps recomendable |
 
-| Backup | NAS administrado o almacenamiento cloud dedicado |
+| Backup | Cloud First: almacenamiento cloud dedicado. On-premise para clientes: NAS o almacenamiento administrado en sitio del cliente, sujeto a evaluación. |
 
 ---
+
+La opción on-premise del perfil MSSP se refiere a una posible plataforma desplegada en la infraestructura del cliente cuando este no pueda usar la nube. No cambia la decisión Cloud First para la primera implementación operativa de SPQR-INTELL y no aprueba un producto NAS, una arquitectura local ni un procedimiento de respaldo. Estos deben definirse para esa modalidad antes de ofrecerla.
 
 # 3. Sistema Operativo Base
 
@@ -242,6 +242,8 @@ Ejemplos:
 - OpenSearch
 
 ---
+
+Los dominios **Management**, **Monitoring**, **Application** y **Data** describen funciones de segmentación en la red virtual cloud; no son nombres de redes Docker. La correspondencia conceptual con las redes de ejecución `soc-*`, incluidos los flujos de telemetría y la ruta de ingreso de agentes y sensores, se documenta en [Redes y conectividad de CASTRUM](../infrastructure/02-networking.md). La modalidad on-premise para clientes requerirá validar esta segmentación en el entorno soportado y sigue en evaluación.
 
 # 7. Redes Docker
 
@@ -577,11 +579,13 @@ Mantener un punto de recuperación recuperable de los datos críticos al menos c
 
 ## Backup Mensual
 
-Prueba de restauración de los respaldos. Validar que los puntos de recuperación permitan cumplir el RPO de 24 horas y que la recuperación se complete dentro del RTO de 4 horas.
+Prueba de restauración de los respaldos. Medir los resultados y compararlos con las referencias actuales de RPO de 24 horas y RTO de 4 horas; los valores no son SLA ni objetivos finales aprobados por servicio.
 
 ---
 
-## Objetivos
+## Referencias de recuperación
+
+Los valores siguientes son referencias de diseño para CASTRUM, no compromisos de servicio. El alcance por componente y tenant, así como su aprobación final, siguen pendientes.
 
 ### RPO
 

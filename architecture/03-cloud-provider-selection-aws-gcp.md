@@ -14,9 +14,11 @@ AWS y GCP son las opciones candidatas. La selección final del proveedor queda p
 
 # Objetivo
 
-Comparar AWS y GCP para desplegar la plataforma directamente en la nube, sin una fase inicial de operación on-premise.
+Comparar AWS y GCP para desplegar directamente en la nube la primera plataforma operada por SPQR-INTELL, sin una fase inicial de operación on-premise.
 
 La arquitectura busca conservar portabilidad entre proveedores y evitar que servicios propietarios sean dependencias críticas cuando exista una alternativa viable. Esta es una meta de diseño, no una garantía de migración automática ni un compromiso de tiempo de migración.
+
+Por separado, se está evaluando ofrecer una modalidad on-premise a clientes que tengan restringido el uso de la nube. Esta posibilidad no cambia el alcance Cloud First de la primera plataforma operada por SPQR-INTELL; no hay una arquitectura, tecnología, política de soporte ni decisión aprobada para la oferta on-premise. También se deberá evaluar qué integraciones externas son aceptables en esa modalidad, en particular el egreso de datos hacia la API de modelo de CONSILIUM y la posibilidad de deshabilitar esa capacidad por tenant.
 
 ## Portabilidad y Migración
 
@@ -26,7 +28,7 @@ No existe una promesa de migración entre AWS y GCP en menos de 48 horas. Cualqu
 
 ---
 
-# Alternativa Descartada como Estrategia Inicial: Infraestructura Local
+# Estrategia Inicial Descartada: Plataforma Local First
 
 ## Ventajas
 
@@ -39,7 +41,7 @@ No existe una promesa de migración entre AWS y GCP en menos de 48 horas. Cualqu
 - Escalado limitado.
 - Gestión propia de infraestructura.
 
-La infraestructura local deja de ser la plataforma inicial o el destino de producción. Podrá utilizarse para desarrollo, pruebas o laboratorios cuando resulte útil.
+Se descartó iniciar la plataforma operada por SPQR-INTELL en infraestructura local y migrarla después a la nube. Esa decisión no descarta una futura oferta on-premise desplegada en la infraestructura de un cliente con restricciones de nube; dicha modalidad sigue en evaluación y requerirá una decisión arquitectónica independiente. Los entornos locales también podrán utilizarse para desarrollo, pruebas o laboratorios cuando resulte útil.
 
 ---
 

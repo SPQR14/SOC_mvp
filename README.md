@@ -13,6 +13,7 @@ Repositorio de documentación para diseñar una plataforma SOC con evolución ha
 ## Estado vigente
 
 - **Cloud First:** AWS y GCP están en evaluación; el proveedor cloud de SPQR-INTELL no está seleccionado.
+- **Modalidad on-premise:** se evalúa ofrecer a futuro una instalación para clientes con restricciones de uso de la nube. No está aprobada y no cambia el despliegue Cloud First inicial.
 - **Infraestructura como código:** Terraform está aprobado, pero este repositorio aún no contiene módulos ni despliegues de Terraform.
 - **CONSILIUM:** está aprobada la estrategia de consumir un modelo fundacional por API; proveedor, endpoint y modelo están pendientes.
 - **RAG:** es obligatorio para los agentes que consultan conocimiento documental; la base vectorial y los embeddings siguen pendientes.

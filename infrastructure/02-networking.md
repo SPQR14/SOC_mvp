@@ -8,7 +8,7 @@ Diseño de referencia; implementación por proveedor pendiente
 
 ## Alcance
 
-Definir los requisitos de segmentación y comunicación de CASTRUM, sus fuentes de telemetría y los conectores por tenant. Este documento establece límites y flujos lógicos; no es una configuración ejecutable y no aprueba una topología específica de AWS o GCP.
+Definir los requisitos de segmentación y comunicación de CASTRUM, sus fuentes de telemetría y los conectores por tenant. Este documento establece límites y flujos lógicos; no es una configuración ejecutable y no aprueba una topología específica de AWS o GCP. La primera implementación operativa será Cloud First; la posible modalidad on-premise para clientes con restricciones de nube está en evaluación y no tiene topología aprobada.
 
 ## Decisiones y límites vigentes
 
@@ -30,6 +30,18 @@ Definir los requisitos de segmentación y comunicación de CASTRUM, sus fuentes 
 | `soc-data` | Acceso a OpenSearch y a los componentes de datos que lo requieran. | Restringida a identidades y servicios autorizados; no se publica hacia Internet. |
 
 Estos nombres describen zonas lógicas y no requieren una correspondencia uno a uno con subredes cloud. La traducción a VPC/VNet, subredes, grupos de seguridad, firewalls y políticas de rutas se hará cuando se seleccione proveedor y topología.
+
+## Relación entre dominios cloud y redes de contenedores
+
+El blueprint de CASTRUM distingue los dominios funcionales de segmentación dentro de la red virtual cloud de las redes Docker `soc-*`. Son niveles distintos y la correspondencia siguiente es conceptual, no una asignación de subredes ni una configuración de runtime:
+
+| Dominio funcional del blueprint | Red Docker relacionada | Relación |
+|---|---|---|
+| Management Network | `soc-management` | Agrupa el propósito administrativo; el acceso y sus límites deben mantenerse restringidos en ambos niveles. |
+| Application Network | `soc-apps` | Aloja las comunicaciones requeridas entre servicios de aplicación, sujetas a identidad y autorización. |
+| Data Network | `soc-data` | Restringe el acceso a OpenSearch y otros componentes de datos. |
+| Monitoring Network | Sin red Docker dedicada definida | Describe los flujos de telemetría, no una red adicional aprobada. El ingreso de Wazuh Agent y los eventos de VIGILES debe encaminarse por una ruta protegida aún por definir, sin asumir exposición directa de Wazuh Manager. |
+| Entrada de usuarios y servicios publicados | `soc-external` | Es la red Docker de entrada hacia Traefik; no representa por sí sola una subred cloud ni habilita acceso directo a servicios internos. |
 
 ## Flujos de referencia
 
@@ -61,14 +73,20 @@ Los flujos son requisitos conceptuales, no reglas de firewall listas para desple
 - Seleccionar AWS o GCP, región y modelo de cuentas/proyectos y entornos.
 - Definir VPC/VNet, subredes, zonas, CIDR, rutas, controles de entrada/salida y acceso administrativo.
 - Aprobar la matriz de puertos y protocolos por servicio y confirmar la compatibilidad con los agentes y sensores.
+- Definir el punto de ingreso, el sentido de conexión, la autenticación y la ubicación de red para Wazuh Agent y los eventos de VIGILES; no exponer Wazuh Manager directamente a Internet.
 - Elegir conectividad con clientes y mecanismo de identidad de los conectores por tenant.
 - Validar el método de captura y cobertura de VIGILES en los entornos objetivo.
 - Definir DNS, emisión y renovación de certificados, monitoreo de red, alertas y evidencia de auditoría.
 - Probar segmentación, egreso, exposición y aislamiento por tenant antes de producción.
 
+## Pendiente para una eventual modalidad on-premise
+
+Esta modalidad para clientes con restricciones de nube está en evaluación y no forma parte del despliegue inicial Cloud First. Antes de ofrecerla, definir la infraestructura soportada, los límites de red entre SPQR-INTELL y la red del cliente, conectividad para soporte y actualizaciones, rutas de telemetría, captura de VIGILES, acceso administrativo, aislamiento de tenants y responsabilidades operativas. No asumir que la segmentación cloud puede trasladarse sin cambios.
+
 ## Referencias
 
 - [Topología de plataforma](01-platform-topology.md)
+- [Blueprint de fundamento de plataforma](../blueprint/02-platform-foundation.md)
 - [Arquitectura de referencia](../architecture/04-reference-architecture.md)
 - [Privacidad y protección de datos](../architecture/06-privacy-and-data-protection.md)
 - [Comparación de proveedores cloud](../docs/evaluations/cloud-provider-comparison-and-lfpdppp.md)

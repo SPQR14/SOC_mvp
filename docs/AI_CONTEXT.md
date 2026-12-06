@@ -6,7 +6,7 @@ Este documento ofrece a asistentes de IA un punto de entrada para entender el pr
 
 ## Resumen del Proyecto
 
-SPQR-INTELL es una plataforma de operaciones de seguridad diseñada para evolucionar hacia un servicio MSSP multi-tenant. La estrategia vigente es **Cloud First**. AWS y GCP son alternativas en evaluación; el proveedor definitivo no está seleccionado.
+SPQR-INTELL es una plataforma de operaciones de seguridad diseñada para evolucionar hacia un servicio MSSP multi-tenant. La primera plataforma operada por SPQR-INTELL seguirá la estrategia **Cloud First**. AWS y GCP son alternativas en evaluación; el proveedor definitivo no está seleccionado. Se evalúa por separado ofrecer una modalidad on-premise a clientes con restricciones de nube; no está aprobada ni tiene arquitectura definida.
 
 El repositorio contiene principalmente documentación de producto y arquitectura. La aprobación o descripción de una tecnología no demuestra que esté desplegada, probada o en producción.
 
@@ -57,7 +57,7 @@ Investigation no es un agente separado: corresponde a EXPLORATOR. QA no es un ag
 
 ## Decisiones y Límites Vigentes
 
-- **Cloud First:** la primera implementación operativa será en la nube. El proveedor y los servicios gestionados siguen pendientes de selección. La portabilidad entre AWS y GCP es una meta, no una garantía de migración ni un plazo comprometido.
+- **Cloud First:** la primera implementación operativa de SPQR-INTELL será en la nube. El proveedor y los servicios gestionados siguen pendientes de selección. La portabilidad entre AWS y GCP es una meta, no una garantía de migración ni un plazo comprometido. La posible oferta on-premise para clientes con restricciones de nube es una evaluación independiente.
 - **Contenedores:** Docker y Docker Compose forman parte de CASTRUM. Kubernetes, K3s y OpenShift están fuera del alcance inicial; K3s solo se reevaluará si hay necesidades operativas demostrables que Docker Compose no cubra.
 - **Infraestructura como código:** Terraform está aprobado para gestionar infraestructura. Su aprobación no significa que los entornos, módulos o despliegues estén implementados; el proveedor cloud sigue pendiente.
 - **CONSILIUM:** no se implementará Ollama. [ADR-018](../architecture/adr/ADR-018-consilium-foundation-model-api.md) establece el consumo de un modelo fundacional mediante API y skills portables por agente; proveedor, endpoint y modelo siguen pendientes. El modelo no tendrá acceso directo a las cuentas cloud de clientes: las consultas pasarán por conectores por tenant con permisos mínimos, y solo se enviará contexto autorizado y minimizado. Si el proveedor del modelo difiere de la nube del cliente, se debe aprobar explícitamente la transferencia de datos. Gemini 4 es candidato preferente a evaluar si se selecciona GCP, no una selección aprobada.

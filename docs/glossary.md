@@ -34,6 +34,7 @@ Este glosario define siglas, abreviaturas y términos técnicos usados en la doc
 | MSSP | Managed Security Service Provider | Proveedor de Servicios Administrados de Seguridad. SPQR-INTELL busca evolucionar hacia un servicio MSSP multi-tenant. |
 | MVP | Minimum Viable Product | Producto Mínimo Viable. Alcance inicial que permite validar las capacidades esenciales; no significa que todo el diseño futuro esté implementado. |
 | NDR | Network Detection and Response | Detección y Respuesta de Red. Capacidad de VIGILES para analizar telemetría de red y aportar alertas y contexto a la respuesta. |
+| On-premise | On-premises deployment | Modalidad de despliegue en infraestructura operada en las instalaciones del cliente. SPQR-INTELL evalúa ofrecerla a clientes con restricciones de uso de la nube; no está aprobada ni diseñada. |
 | PAR | Partially superseded | Etiqueta de nombre de archivo para un ADR parcialmente supersedido: una parte de la decisión fue reemplazada, pero las partes restantes siguen vigentes. |
 | QA | Quality Assurance | Aseguramiento de Calidad. En CONSILIUM, ARCHITECTUS apoya la validación de calidad de detecciones y artefactos. |
 | RAM | Random Access Memory | Memoria de Acceso Aleatorio; recurso usado para dimensionar sensores y servicios. |

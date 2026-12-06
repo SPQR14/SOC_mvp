@@ -13,10 +13,12 @@ Definir cómo proteger y recuperar los datos persistentes de PRAETORIUM, TRIBUNU
 ## Requisitos y límites vigentes
 
 - La estrategia operativa será Cloud First; la selección entre AWS y GCP sigue pendiente.
+- Se evalúa ofrecer a futuro una modalidad on-premise para clientes con restricciones de uso de la nube. No está aprobada; la elección entre almacenamiento cloud y un destino administrado por el cliente, como NAS, depende de la modalidad y debe definirse por separado.
 - Los datos respaldados pueden contener telemetría, evidencias y datos personales, por lo que aplican los controles de privacidad y retención.
 - No hay un RPO/RTO final aprobado en este documento. CASTRUM usa como referencias de diseño un RPO máximo de 24 horas y un RTO de 4 horas; no son SLA ni se consideran alcanzados hasta definir el alcance por servicio y validarlos mediante pruebas de recuperación.
 - La estimación de almacenamiento de respaldos, transferencia y recuperación debe mantenerse separada de la capacidad de datos activos y reflejar las copias, frecuencia y retención requeridas para esos objetivos.
 - Los respaldos deben residir fuera del host y volumen primarios, con permisos separados y protección contra eliminación o modificación no autorizada. El servicio, la cuenta/proyecto y la ubicación exactos siguen pendientes.
+- Para la primera modalidad Cloud First, se requiere un destino independiente en cloud. En una eventual modalidad on-premise, el destino deberá estar separado del host y del volumen primario y bajo controles acordados con el cliente; no se ha seleccionado ni aprobado NAS.
 - La retención de respaldos debe respetar la política aprobada por tenant y las obligaciones aplicables; no se adopta un periodo universal para todas las copias.
 
 ## Datos y política de referencia
@@ -56,6 +58,7 @@ La topología de CASTRUM plantea pruebas de restauración al menos mensuales par
 ## Temas por definir antes de producción
 
 - Proveedor, región, servicio y cuenta/proyecto de respaldo, y separación frente al entorno primario.
+- Modelo de operación, responsabilidades y destino de respaldo para una eventual oferta on-premise a clientes con restricciones de nube.
 - Retención, inmutabilidad, replicación y costos de cada tipo de copia por tenant.
 - Alcance y método de respaldo consistente para OpenSearch, Wazuh, TheHive, Cortex, Step-CA y CONSILIUM.
 - RPO/RTO definitivos por servicio, prioridad de recuperación y criterios de aceptación medibles.

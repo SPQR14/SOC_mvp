@@ -40,7 +40,7 @@ Construir una plataforma capaz de:
 
 ## Corto Plazo
 
-Construir una plataforma funcional en AWS o GCP, manteniendo portabilidad y evitando dependencias críticas de servicios exclusivos de un proveedor.
+Construir la primera plataforma operada por SPQR-INTELL en AWS o GCP, manteniendo portabilidad y evitando dependencias críticas de servicios exclusivos de un proveedor. Evaluar por separado una futura modalidad on-premise para clientes con restricciones de uso de la nube; no forma parte del alcance inicial aprobado.
 
 ### Resultado esperado
 

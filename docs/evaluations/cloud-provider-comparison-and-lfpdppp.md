@@ -4,7 +4,7 @@
 **Alcance:** Evaluación de infraestructura en la nube para el despliegue del stack SOC + SPECULATOR (Wazuh Agent), análisis de costos operativos e implicaciones jurídicas bajo la **Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)** en México.  
 **Enfoque:** Imparcial, agnóstico a proveedores (*Cloud-Agnostic*) y alineado a modelo MSSP Multi-Tenant.
 
-> La decisión vigente es adoptar una estrategia Cloud First. AWS y GCP son opciones candidatas; este análisis compara ambas, pero no selecciona al proveedor. La infraestructura local no es el entorno inicial de despliegue.
+> La decisión vigente es adoptar una estrategia Cloud First para la primera plataforma operada por SPQR-INTELL. AWS y GCP son opciones candidatas; este análisis compara ambas, pero no selecciona al proveedor. Por separado, se evalúa ofrecer una modalidad on-premise a clientes con restricciones de nube; no está aprobada y no forma parte de esta comparación cloud.
 
 > **Estado del dimensionamiento y los costos (revisión 05-dic-2026):** AWS y GCP siguen sin seleccionarse. Los importes estáticos de versiones anteriores no tienen una captura reproducible de calculadora, fecha de consulta ni desglose verificable de SKUs; se retiran como base de decisión. No se publica una cotización hasta fijar perfil, región, topología, almacenamiento, respaldos, transferencia y carga de API. Los volúmenes brutos calculados en este documento no son costos ni capacidad física de discos.
 

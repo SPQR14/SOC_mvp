@@ -92,7 +92,7 @@ Motivos:
 
 ## Portabilidad entre Proveedores
 
-La plataforma debe poder desplegarse en AWS o GCP y evitar dependencias propietarias críticas cuando exista una alternativa viable. Los sensores se ubicarán donde puedan observar el tráfico de red de los activos monitoreados; un laboratorio local podrá utilizarse para pruebas, pero no será el entorno inicial de producción. Si la visibilidad cloud requiere una capacidad específica del proveedor, su dependencia, cobertura, costo y alternativas deberán documentarse antes de adoptarla.
+La primera plataforma operada por SPQR-INTELL debe poder desplegarse en AWS o GCP y evitar dependencias propietarias críticas cuando exista una alternativa viable. Los sensores se ubicarán donde puedan observar el tráfico de red de los activos monitoreados; un laboratorio local podrá utilizarse para pruebas, pero no será el entorno inicial de producción. Se evalúa por separado una futura oferta on-premise para clientes con restricciones de nube; su topología de sensores no está definida. Si la visibilidad cloud requiere una capacidad específica del proveedor, su dependencia, cobertura, costo y alternativas deberán documentarse antes de adoptarla.
 
 ---
 
@@ -153,7 +153,7 @@ flowchart LR
 
 ## Topología de Laboratorio (Desarrollo y Pruebas)
 
-Esta topología sirve para validar la captura en laboratorio. No representa el entorno inicial de producción, que será cloud-first; los sensores de producción deberán desplegarse donde tengan visibilidad sobre el tráfico de los activos monitorizados.
+Esta topología sirve para validar la captura en laboratorio. No representa el entorno inicial de producción de SPQR-INTELL, que será cloud-first; los sensores de esa modalidad deberán desplegarse donde tengan visibilidad sobre el tráfico de los activos monitoreados. La topología para una eventual instalación on-premise en infraestructura del cliente está pendiente de evaluación.
 
 ```mermaid
 

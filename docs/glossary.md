@@ -16,6 +16,7 @@ Este glosario define siglas, abreviaturas y términos técnicos usados en la doc
 | EPS | Events Per Second | Eventos por segundo. Medida del ritmo de eventos que procesa o ingiere la plataforma; no equivale por sí sola a paquetes por segundo. |
 | GB | Gigabyte | Unidad de capacidad usada para dimensionar almacenamiento y recursos. |
 | GCP | Google Cloud Platform (Google Cloud) | Proveedor cloud considerado para la estrategia Cloud First; su selección sigue pendiente. |
+| GDPR | General Data Protection Regulation | Reglamento General de Protección de Datos de la Unión Europea; su aplicabilidad debe evaluarse para cada tenant y tratamiento. |
 | GPU | Graphics Processing Unit | Procesador especializado para cómputo paralelo. No se dimensionará CASTRUM para inferencia local de modelos, ya que CONSILIUM usará una API. |
 | HTTP | Hypertext Transfer Protocol | Protocolo de aplicación web. Sus metadatos pueden aportar contexto a la detección de red. |
 | HTTPS | Hypertext Transfer Protocol Secure | HTTP protegido con TLS. La visibilidad de contenido puede estar limitada por el cifrado; no debe asumirse inspección del contenido. |
@@ -26,6 +27,7 @@ Este glosario define siglas, abreviaturas y términos técnicos usados en la doc
 | IR | Incident Response | Respuesta a Incidentes; en SPQR-INTELL corresponde a la capacidad de TRIBUNUS. |
 | LAN | Local Area Network | Red de Área Local; en el blueprint se usa para representar el entorno de laboratorio conectado al sensor. |
 | LDAP | Lightweight Directory Access Protocol | Protocolo para consultar y administrar servicios de directorio; puede aportar telemetría de autenticación y actividad de red. |
+| LFPDPPP | Ley Federal de Protección de Datos Personales en Posesión de los Particulares | Marco mexicano de protección de datos personales considerado para SPQR-INTELL; su aplicación y obligaciones deben validarse por tratamiento y cliente. |
 | LLM | Large Language Model | Modelo de Lenguaje Grande. Modelo fundacional que CONSILIUM consumirá mediante API una vez seleccionado el proveedor y modelo. |
 | LR | Left to Right | Instrucción de Mermaid para orientar un diagrama de izquierda a derecha; no es una sigla arquitectónica de SPQR-INTELL. |
 | LTS | Long-Term Support | Soporte de Largo Plazo. Etiqueta de versiones que reciben mantenimiento extendido; se prioriza para sistemas base cuando corresponda. |
@@ -36,6 +38,8 @@ Este glosario define siglas, abreviaturas y términos técnicos usados en la doc
 | RAM | Random Access Memory | Memoria de Acceso Aleatorio; recurso usado para dimensionar sensores y servicios. |
 | RAG | Retrieval-Augmented Generation | Generación Aumentada por Recuperación. Requisito arquitectónico obligatorio para agentes de CONSILIUM que consultan conocimiento documental; su implementación requiere resolver las decisiones pendientes de base vectorial y embeddings. |
 | RDP | Remote Desktop Protocol | Protocolo de Escritorio Remoto; su actividad es una fuente de telemetría para detección de red. |
+| RPO | Recovery Point Objective | Objetivo de Punto de Recuperación; pérdida máxima de datos, expresada como tiempo, que se define para un servicio. |
+| RTO | Recovery Time Objective | Objetivo de Tiempo de Recuperación; tiempo máximo objetivo para restaurar un servicio después de una interrupción. |
 | SIEM | Security Information and Event Management | Gestión de Información y Eventos de Seguridad. PRAETORIUM integra capacidades SIEM con la plataforma de datos de seguridad. |
 | SMB | Server Message Block | Protocolo para compartir archivos y recursos de red; sus comunicaciones pueden aportar señales de actividad lateral. |
 | SOC | Security Operations Center | Centro de Operaciones de Seguridad. SPQR-INTELL es la plataforma que apoya las operaciones del SOC. |

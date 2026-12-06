@@ -489,9 +489,11 @@ soc-platform/
 
 ---
 
-# 13. Estrategia de Almacenamiento
+# 13. Niveles de Criticidad para Recuperación
 
-## Tier 1
+Estos niveles expresan criticidad y prioridad de recuperación; no son los niveles de almacenamiento hot, warm y archive ni definen por sí solos la retención. La política de retención se especifica en [Privacidad y Protección de Datos](../architecture/06-privacy-and-data-protection.md), [PRAETORIUM](03-siem-layer.md) y [VIGILES](04-network-detection-layer.md).
+
+## Nivel 1: Crítico
 
 Datos críticos.
 
@@ -503,9 +505,11 @@ Ejemplos:
 
 - TheHive
 
+- Evidencia y artefactos asociados a casos de clientes
+
 ---
 
-## Tier 2
+## Nivel 2: Configuración
 
 Configuración.
 
@@ -519,17 +523,17 @@ Ejemplos:
 
 ---
 
-## Tier 3
+## Nivel 3: Documentación General
 
 Documentación.
 
 Ejemplos:
 
-- Informes
+- Documentación interna de la plataforma
 
-- Evidencias
+- Informes internos
 
-- Reportes
+- Reportes sanitizados sin evidencia ni datos de clientes
 
 ---
 
@@ -684,6 +688,8 @@ Disponer de trazabilidad completa.
 90 días
 
 ```
+
+Este periodo aplica a logs operativos internos de Docker, sistema y auditoría. La telemetría de seguridad de clientes sigue el ciclo total de 365 días definido en los documentos de PRAETORIUM y VIGILES.
 
 ---
 

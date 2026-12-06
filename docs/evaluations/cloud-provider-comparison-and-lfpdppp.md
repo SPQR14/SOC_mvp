@@ -29,11 +29,12 @@ El núcleo de almacenamiento y búsqueda de logs de PRAETORIUM demanda altas can
 | **Descuentos por Compromiso** | *Compute Savings Plans* (hasta 40–50% de ahorro a 1 o 3 años), flexibles entre familias de instancias. | *Committed Use Discounts (CUDs)* flexibles por recurso (vCPU/RAM) sin atarse a un tipo de máquina específico. | **Empate** (Ambos ofrecen esquemas sólidos de ahorro). |
 | **Procesadores ARM (Costo/Rendimiento)** | **AWS Graviton3/4** ofrece hasta 20–30% mejor relación precio/rendimiento para contenedores Linux, OpenSearch y ClickHouse. | **GCP Tau T2A / Axion** ofrece buen rendimiento ARM, pero con menor disponibilidad regional que Graviton. | **AWS** (Madurez del ecosistema ARM). |
 
-### 2.2. Almacenamiento y Retención de Logs (Online 90d / Warm 180d / Archivo 1 Año)
-* **Almacenamiento Caliente (Hot/Online - 90 días):**
+### 2.2. Almacenamiento y Retención de Logs (365 días totales)
+* **Almacenamiento caliente (hot/online, días 1–90):**
   * **AWS EBS gp3:** Permite desacoplar IOPS y *throughput* del tamaño del disco (~$0.08 USD/GB-mes base), ideal para picos de indexación en OpenSearch.
   * **GCP Hyperdisk / Persistent Disk SSD:** Rendimiento muy estable con redimensionamiento en caliente sin degradación, aunque ligeramente más costoso por GB (~$0.10–$0.17 USD/GB-mes según tier).
-* **Almacenamiento Frío (Archivo Forense - 1 año):**
+* **Almacenamiento warm (días 91–180):** El periodo cubre los 90 días siguientes al tier hot. El servicio cloud y su costo deberán evaluarse al seleccionar proveedor.
+* **Almacenamiento archive (días 181–365):**
   * **AWS S3 Glacier Deep Archive:** El costo por almacenamiento más bajo del mercado (~$0.00099 USD/GB-mes). *Desventaja:* Tiempos de recuperación de 12 a 48 horas y costos altos por solicitudes de API si un auditor exige logs de emergencia.
   * **GCP Cloud Storage Archive:** Costo ligeramente superior (~$0.0012 USD/GB-mes), pero ofrece **acceso en milisegundos** sin tiempos de descongelamiento, agilizando investigaciones forenses retrospectivas.
 
@@ -74,18 +75,22 @@ Al operar **SPQR-INTELL** como plataforma SOC/MSSP para empresas en México, la 
 
 ## 4. Estimación Comparativa de Costo Mensual (Escenario Piloto MSSP)
 
-*Escenario base: 5 clientes piloto (~500 endpoints Windows administrados por SPECULATOR mediante Wazuh Agent), ingesta promedio de 50 GB/día y retención de 90 días en caliente (4.5 TB) + 1 año en archivo (18 TB). El costo de la API de IA no está incluido y requiere estimar el uso por agente.*
+*Escenario base: 5 clientes piloto (~500 endpoints Windows administrados por SPECULATOR mediante Wazuh Agent), ingesta promedio de 50 GB/día y retención total de 365 días desde la ingesta: 90 días hot/online (~4.5 TB brutos), 90 días warm (~4.5 TB) y 185 días archive (~9.25 TB), para ~18.25 TB brutos en total. Estas cifras no incluyen compresión, réplicas ni sobrecarga de índices. El costo de la API de IA no está incluido y requiere estimar el uso por agente.*
+
+El ciclo de 365 días es una base para comparar capacidad y costos, no una obligación legal general. Antes de aplicarlo a un tenant se debe definir su política conforme a la LFPDPPP y, cuando corresponda, GDPR u otras normas de privacidad aplicables, así como a la finalidad, el contrato y las retenciones legales documentadas.
 
 | Componente de Infraestructura | Especificación Técnica | Costo Estimado AWS (`mx-central-1` / `us-east-1`*) | Costo Estimado GCP (`northamerica-south1`) |
 | :--- | :--- | :--- | :--- |
 | **Clúster SIEM & Analítica** *(PRAETORIUM)* | 2 nodos (16 vCPU, 64 GB RAM c/u) + 5 TB NVMe SSD (OpenSearch; ClickHouse como evolución futura) | ~$1,180 USD / mes | ~$1,090 USD / mes *(Custom VMs)* |
 | **Core SOC & SOAR** *(Wazuh, TheHive y Shuffle)* | 1 nodo (8 vCPU, 32 GB RAM) + 500 GB SSD | ~$310 USD / mes | ~$285 USD / mes |
 | **API de modelo** *(CONSILIUM)* | Consumo de tokens de entrada/salida, llamadas, modelo, endpoint, región y egreso; volumen pendiente de estimación | Por cotizar | Por cotizar |
-| **Almacenamiento Frío (1 Año)** | 18 TB en Object Storage (S3 Glacier Deep Archive vs. GCS Archive) | ~$25 USD / mes *(+ costos de recuperación)* | ~$30 USD / mes *(acceso inmediato)* |
+| **Logs hot/online (días 1–90)** | ~4.5 TB de ingesta bruta; el volumen físico de OpenSearch debe dimensionarse aparte | Por recalcular | Por recalcular |
+| **Logs warm (días 91–180)** | ~4.5 TB de ingesta bruta; servicio y clase cloud por evaluar | Por recalcular | Por recalcular |
+| **Logs archive (días 181–365)** | ~9.25 TB de ingesta bruta; S3 Glacier Deep Archive vs. GCS Archive | Por recalcular | Por recalcular |
 | **Red y Transferencia (Egress)** | 1.5 TB/mes de tráfico saliente (dashboards, reportes, APIs) | ~$135 USD / mes | ~$130 USD / mes |
 | **TOTAL MENSUAL ESTIMADO** | Recalcular con tarifas vigentes; las estimaciones previas incluían inferencia local y no incluyen consumo de API | Pendiente | Pendiente |
 
-*\*Nota: La disponibilidad regional de los servicios cloud y del endpoint de modelo seleccionado debe validarse antes del aprovisionamiento y de enviar datos.*
+*\*Nota: Las cantidades son estimaciones de datos brutos a 50 GB/día, no un dimensionamiento de discos o índices. La disponibilidad regional de servicios cloud y del endpoint de modelo seleccionado debe validarse antes del aprovisionamiento y de enviar datos.*
 
 Vector y Redpanda no forman parte del stack aprobado ni del MVP. La estimación no desglosa costos para evaluarlos; si se consideran posteriormente, deberán recalcularse cómputo, almacenamiento, red y operación del escenario.
 

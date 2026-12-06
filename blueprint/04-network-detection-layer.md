@@ -636,33 +636,17 @@ Generar reglas Suricata.
 
 # 17. Estrategia de Retención
 
-## Online
+La retención de telemetría de red es de **365 días totales desde la ingesta**. Los periodos son tramos de un mismo ciclo, no duraciones que se suman:
 
-```text
+| Tiempo desde la ingesta | Nivel de almacenamiento | Duración |
+|---|---|---:|
+| Días 1–90 | Hot / online | 90 días |
+| Días 91–180 | Warm | 90 días |
+| Días 181–365 | Archive | 185 días |
 
-90 días
+Al concluir el día 365, los datos se eliminan salvo que un contrato, requisito aplicable o retención legal documentada requiera conservarlos por más tiempo. Consultar [Privacidad y Protección de Datos](../architecture/06-privacy-and-data-protection.md).
 
-```
-
----
-
-## Warm
-
-```text
-
-180 días
-
-```
-
----
-
-## Archivo
-
-```text
-
-1 año
-
-```
+Este ciclo es una línea base de diseño y dimensionamiento, no un mínimo legal universal. La retención aprobada para cada tenant debe considerar la LFPDPPP y, cuando corresponda, GDPR u otras leyes aplicables, además de la finalidad y el contrato.
 
 ---
 

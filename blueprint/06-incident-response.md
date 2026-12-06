@@ -466,6 +466,10 @@ Validación cuando proceda.
 
 Referencia única.
 
+## Clasificación y retención
+
+La evidencia vinculada a un caso de cliente se considera crítica y pertenece al Nivel 1 de recuperación mientras el caso esté activo. La línea base es conservarla al menos un año después del cierre, pero no es un mínimo legal universal: el periodo se debe aprobar por tenant según la finalidad, la LFPDPPP y, cuando corresponda, GDPR u otras leyes aplicables, además del contrato. No se purga automáticamente por vencimiento estándar la evidencia de casos activos; las solicitudes de eliminación o restricción y las retenciones legales se evalúan conforme a la política aplicable. Ver la [política de privacidad y retención](../architecture/06-privacy-and-data-protection.md).
+
 ---
 
 # 10. Timeline de Incidente

@@ -13,10 +13,14 @@ AWS y Google Cloud Platform (GCP) son las opciones candidatas. La decisión actu
 ## Decisión
 
 - Adoptar Cloud First: la primera implementación operativa se realizará en AWS o GCP.
-- No requerir una plataforma local como etapa previa ni como destino inicial de producción.
+- No requerir una plataforma local como etapa previa ni como destino de la primera implementación operada por SPQR-INTELL.
 - Mantener una arquitectura portable entre AWS y GCP y evitar servicios propietarios como dependencias críticas cuando exista una alternativa viable.
 - Permitir entornos locales para desarrollo, pruebas y laboratorios, sin considerarlos la plataforma operativa inicial.
 - Registrar la selección del proveedor y los servicios gestionados en una decisión arquitectónica posterior.
+
+## Aclaración de alcance
+
+Esta decisión define dónde se desplegará inicialmente la plataforma operada por SPQR-INTELL. No decide si se ofrecerá una instalación on-premise en la infraestructura de clientes con restricciones de nube. Esa modalidad está en evaluación y, si avanza, deberá documentarse mediante una decisión arquitectónica independiente que cubra soporte, actualización, conectividad, seguridad, tratamiento y egreso de datos, dependencia de APIs externas —incluida la API de modelo de CONSILIUM—, posibilidad de deshabilitar capacidades por tenant, respaldo, recuperación y responsabilidades del cliente y del proveedor.
 
 ## Consecuencias
 
@@ -34,4 +38,4 @@ Descartada porque se decidió iniciar directamente en la nube.
 
 ### Elegir AWS o GCP en esta decisión
 
-No seleccionada. La evaluación comparativa se documenta en `03-local-vs-aws-vs-gcp.md`; el proveedor se decidirá cuando se comparen requisitos y validaciones.
+No seleccionada. La evaluación comparativa se documenta en `03-cloud-provider-selection-aws-gcp.md`; el proveedor se decidirá cuando se comparen requisitos y validaciones.

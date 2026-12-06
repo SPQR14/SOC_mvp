@@ -90,9 +90,9 @@ Motivos:
 
 ---
 
-## Vendor Agnostic
+## Portabilidad entre Proveedores
 
-La plataforma debe desplegarse en AWS o GCP sin depender de herramientas propietarias. Los sensores se ubicarán donde puedan observar el tráfico de red de los activos monitorizados; un laboratorio local podrá utilizarse para pruebas, pero no será el entorno inicial de producción.
+La primera plataforma operada por SPQR-INTELL debe poder desplegarse en AWS o GCP y evitar dependencias propietarias críticas cuando exista una alternativa viable. Los sensores se ubicarán donde puedan observar el tráfico de red de los activos monitoreados; un laboratorio local podrá utilizarse para pruebas, pero no será el entorno inicial de producción. Se evalúa por separado una futura oferta on-premise para clientes con restricciones de nube; su topología de sensores no está definida. Si la visibilidad cloud requiere una capacidad específica del proveedor, su dependencia, cobertura, costo y alternativas deberán documentarse antes de adoptarla.
 
 ---
 
@@ -135,34 +135,15 @@ Responsable de:
 ```mermaid
 
 flowchart LR
-
-NET[Network Traffic]
-
---> S[Suricata]
-
-NET
-
---> Z[Zeek]
-
-S
-
---> O[OpenSearch]
-
-Z
-
---> O
-
-O
-
---> W[Wazuh Dashboards]
-
-O
-
---> T[Threat Hunting]
-
-O
-
---> H[TheHive]
+    NET["Network Traffic"] --> S["Suricata"]
+    NET --> Z["Zeek"]
+    S --> Agent["Wazuh Agent<br/>en sensor VIGILES"]
+    Z --> Agent
+    Agent --> Manager["Wazuh Manager<br/>PRAETORIUM"]
+    Manager --> O["OpenSearch"]
+    O --> W["Dashboards"]
+    O --> T["Threat Hunting"]
+    O --> H["TheHive<br/>TRIBUNUS"]
 
 ```
 
@@ -172,7 +153,7 @@ O
 
 ## Topología de Laboratorio (Desarrollo y Pruebas)
 
-Esta topología sirve para validar la captura en laboratorio. No representa el entorno inicial de producción, que será cloud-first; los sensores de producción deberán desplegarse donde tengan visibilidad sobre el tráfico de los activos monitorizados.
+Esta topología sirve para validar la captura en laboratorio. No representa el entorno inicial de producción de SPQR-INTELL, que será cloud-first; los sensores de esa modalidad deberán desplegarse donde tengan visibilidad sobre el tráfico de los activos monitoreados. La topología para una eventual instalación on-premise en infraestructura del cliente está pendiente de evaluación.
 
 ```mermaid
 
@@ -196,27 +177,11 @@ Sensor --> Zeek
 
 ---
 
-## Topología Recomendable
+## Captura en Redes Físicas (cuando aplique)
 
-Uso de SPAN Port.
+En laboratorios y redes físicas de clientes, la captura puede apoyarse en SPAN o TAP cuando exista acceso autorizado al equipo de red y la topología lo permita. Estas opciones no representan la topología predeterminada de producción cloud.
 
----
-
-### Ventajas
-
-- Simplicidad.
-
-- Bajo coste.
-
-- Fácil implementación.
-
----
-
-### Desventajas
-
-- Posibles pérdidas.
-
-- Dependencia del switch.
+SPAN puede ser una alternativa de menor costo y complejidad, pero depende de la capacidad del switch y puede perder paquetes ante congestión. TAP puede ofrecer una copia más fiel del tráfico, con el costo y la instalación física que eso implica.
 
 ---
 
@@ -224,49 +189,47 @@ Uso de SPAN Port.
 
 ## SPAN
 
-Port Mirroring.
+Mecanismo de duplicación de tráfico configurado en un switch físico.
 
 ---
 
 ### Caso de Uso
 
-Laboratorios.
-
-PYMEs.
-
-Primeros clientes MSSP.
+Laboratorios y redes físicas de clientes cuando se tenga autorización y capacidad en el switch. No aplica como mecanismo de captura dentro de la red cloud.
 
 ---
 
 ## TAP
 
-Network TAP.
+Dispositivo físico que entrega una copia del tráfico de un enlace de red al sensor.
 
 ---
 
 ### Caso de Uso
 
-Entornos críticos.
-
-Cumplimiento normativo.
-
-Alta fidelidad.
+Entornos físicos donde se requiera alta fidelidad y exista una necesidad operativa o normativa documentada.
 
 ---
 
 ## Cloud Traffic Mirroring
 
-Para futuras implementaciones.
+Para producción Cloud First se requiere definir cómo se entregará al sensor una copia del tráfico de las fuentes acordadas. La capacidad del proveedor cloud seleccionado será evaluada antes de habilitar VIGILES en producción. La selección de proveedor y el mecanismo concreto siguen pendientes; las opciones siguientes no están aprobadas ni se consideran desplegadas.
 
 ### AWS
 
-Traffic Mirroring.
+AWS Traffic Mirroring.
 
 ---
 
 ### GCP
 
-Packet Mirroring.
+Google Cloud Packet Mirroring.
+
+---
+
+### Validación requerida
+
+Antes de aceptar la captura de producción, se deben acordar y probar las fuentes de tráfico dentro del alcance, la cobertura efectiva, la pérdida de paquetes, las limitaciones del mecanismo, el costo y los requisitos de privacidad y residencia de datos. No se debe asumir visibilidad total de todos los activos o flujos.
 
 ---
 
@@ -278,7 +241,7 @@ Ubuntu Server LTS.
 
 ---
 
-## Componentes Instalados
+## Componentes Previstos del Sensor
 
 ```text
 
@@ -286,11 +249,13 @@ Suricata
 
 Zeek
 
-Filebeat
-
-Metricbeat
+Wazuh Agent (ruta recomendada para recolección local, sujeta a prueba)
 
 ```
+
+El sensor sigue perteneciendo a VIGILES; el Wazuh Agent se utiliza únicamente para recolectar y transportar sus logs hacia Wazuh Manager. La prueba de integración debe validar formatos, decodificación, volumen, pérdida de eventos y retención en OpenSearch.
+
+Filebeat y Metricbeat no se consideran componentes instalados del MVP. Su estado, beneficios y etapa de evaluación se documentan en la sección de herramientas futuras del Technology Stack.
 
 ---
 
@@ -501,34 +466,15 @@ service
 ```mermaid
 
 flowchart TB
-
-Traffic
-
---> Suricata
-
-Traffic
-
---> Zeek
-
-Suricata
-
---> OpenSearch
-
-Zeek
-
---> OpenSearch
-
-OpenSearch
-
---> Detection
-
-OpenSearch
-
---> Hunting
-
-OpenSearch
-
---> IR
+    Traffic["Network Traffic"] --> Suricata
+    Traffic --> Zeek
+    Suricata --> SensorAgent["Wazuh Agent<br/>en sensor VIGILES"]
+    Zeek --> SensorAgent
+    SensorAgent --> Manager["Wazuh Manager<br/>PRAETORIUM"]
+    Manager --> OpenSearch
+    OpenSearch --> Detection["CENTURIO: Detection"]
+    OpenSearch --> Hunting["Threat Hunting"]
+    OpenSearch --> IR["TRIBUNUS: Incident Response"]
 
 ```
 
@@ -690,33 +636,17 @@ Generar reglas Suricata.
 
 # 17. Estrategia de Retención
 
-## Online
+La retención de telemetría de red es de **365 días totales desde la ingesta**. Los periodos son tramos de un mismo ciclo, no duraciones que se suman:
 
-```text
+| Tiempo desde la ingesta | Nivel de almacenamiento | Duración |
+|---|---|---:|
+| Días 1–90 | Hot / online | 90 días |
+| Días 91–180 | Warm | 90 días |
+| Días 181–365 | Archive | 185 días |
 
-90 días
+Al concluir el día 365, los datos se eliminan salvo que un contrato, requisito aplicable o retención legal documentada requiera conservarlos por más tiempo. Consultar [Privacidad y Protección de Datos](../architecture/06-privacy-and-data-protection.md).
 
-```
-
----
-
-## Warm
-
-```text
-
-180 días
-
-```
-
----
-
-## Archivo
-
-```text
-
-1 año
-
-```
+Este ciclo es una línea base de diseño y dimensionamiento, no un mínimo legal universal. La retención aprobada para cada tenant debe considerar la LFPDPPP y, cuando corresponda, GDPR u otras leyes aplicables, además de la finalidad y el contrato.
 
 ---
 
@@ -830,7 +760,9 @@ La capa Network Detection se considerará completada cuando:
 
 - [ ] Zeek operativo.
 
-- [ ] Captura de tráfico funcional.
+- [ ] Captura validada para las fuentes de tráfico acordadas en el entorno cloud seleccionado; cobertura, limitaciones, pérdida de paquetes, costo y requisitos de privacidad documentados.
+
+- [ ] Logs de Suricata y Zeek recolectados por el Wazuh Agent del sensor, procesados por Wazuh Manager e indexados según la retención definida, con pérdida y volumen validados.
 
 - [ ] Eventos indexados.
 

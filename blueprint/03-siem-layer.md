@@ -54,9 +54,9 @@ OpenSearch
 
 Wazuh Dashboard
 
-Agentes Wazuh
-
 ```
+
+Los agentes Wazuh pertenecen a los activos de SPECULATOR y, para la ruta de telemetría de VIGILES, al host de los sensores. No son componentes internos de PRAETORIUM: recolectan los logs locales seleccionados y los envían al Wazuh Manager.
 
 ---
 
@@ -65,40 +65,21 @@ Agentes Wazuh
 ```mermaid
 
 flowchart LR
+    Endpoints["Windows y Linux"] --> EndpointAgent["Wazuh Agent<br/>SPECULATOR"]
+    EndpointAgent --> Manager["Wazuh Manager"]
 
-A[Windows]
+    SuricataLogs["Suricata EVE JSON"] --> SensorAgent["Wazuh Agent<br/>en sensor VIGILES"]
+    ZeekLogs["Zeek logs<br/>formato compatible por validar"] --> SensorAgent
+    SensorAgent --> Manager
 
---> W[Wazuh Manager]
-
-B[Linux]
-
---> W
-
-C[Suricata]
-
---> W
-
-D[Zeek]
-
---> W
-
-W
-
---> O[OpenSearch]
-
-O
-
---> D1[Dashboards]
-
-O
-
---> H[Threat Hunting]
-
-O
-
---> IR[Incident Response]
+    Manager --> OpenSearch["OpenSearch"]
+    WazuhDashboard["Wazuh Dashboard<br/>interfaz única del MVP"] <-->|consultas y visualización| OpenSearch
+    OpenSearch --> Hunting["Threat Hunting"]
+    OpenSearch --> IR["Incident Response"]
 
 ```
+
+La recolección de logs de Suricata y Zeek mediante el agente del sensor es la ruta recomendada para el MVP, sujeta a una prueba de integración. Deben validarse formatos, decodificación, reglas, volumen y retención; no se asume que todos los logs crudos queden indexados automáticamente en OpenSearch.
 
 ---
 
@@ -130,11 +111,11 @@ Responsable de:
 
 - Búsquedas
 
-- Dashboards
+- Proveer datos de PRAETORIUM a Wazuh Dashboard
 
 ---
 
-## Dashboard
+## Wazuh Dashboard
 
 Responsable de:
 
@@ -143,6 +124,8 @@ Responsable de:
 - Análisis
 
 - Operación SOC
+
+Será la única interfaz de PRAETORIUM en el MVP; OpenSearch Dashboards no se desplegará por separado. La compatibilidad de Wazuh Dashboard con el OpenSearch seleccionado debe validarse con las versiones, autenticación y API del entorno antes de producción. La documentación oficial de Wazuh describe Wazuh Indexer como parte del stack central; cualquier cambio de backend requiere una decisión arquitectónica explícita.
 
 ---
 
@@ -304,33 +287,17 @@ MITRE Technique
 
 # 7. Estrategia de Retención
 
-## Retención Online
+La retención de telemetría es de **365 días totales desde la ingesta**. Los periodos son tramos de un mismo ciclo, no duraciones que se suman:
 
-```text
+| Tiempo desde la ingesta | Nivel de almacenamiento | Duración |
+|---|---|---:|
+| Días 1–90 | Hot / online | 90 días |
+| Días 91–180 | Warm | 90 días |
+| Días 181–365 | Archive | 185 días |
 
-90 días
+Al concluir el día 365, los datos se eliminan salvo que un contrato, requisito aplicable o retención legal documentada requiera conservarlos por más tiempo. Consultar [Privacidad y Protección de Datos](../architecture/06-privacy-and-data-protection.md).
 
-```
-
----
-
-## Retención Warm
-
-```text
-
-180 días
-
-```
-
----
-
-## Retención Archivo
-
-```text
-
-1 año
-
-```
+Este ciclo es una línea base de diseño y dimensionamiento, no un mínimo legal universal. La retención aprobada para cada tenant debe considerar la LFPDPPP y, cuando corresponda, GDPR u otras leyes aplicables, además de la finalidad y el contrato.
 
 ---
 
@@ -378,7 +345,7 @@ Facilitar:
 
 ---
 
-# 9. Dashboards Iniciales
+# 9. Dashboards Iniciales en Wazuh Dashboard
 
 ## Executive Overview
 
@@ -478,7 +445,7 @@ Evaluar:
 
 Roles por cliente
 
-Dashboards por cliente
+Vistas y dashboards por cliente en Wazuh Dashboard (sujeto a validar separación de acceso)
 
 ```
 
@@ -698,7 +665,7 @@ PRAETORIUM se considerará completado cuando:
 
 - [ ] OpenSearch operativo.
 
-- [ ] Dashboards funcionales.
+- [ ] Wazuh Dashboard funcional e integrado con las versiones seleccionadas de Wazuh y OpenSearch.
 
 - [ ] Eventos Windows visibles.
 

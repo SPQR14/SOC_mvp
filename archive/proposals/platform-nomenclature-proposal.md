@@ -1,3 +1,5 @@
+> **Estado:** propuesta histórica. La fuente normativa vigente es [10-platform-nomenclature.md](../../architecture/10-platform-nomenclature.md), conforme a ADR-017.
+
 # Arquitectura de Producto y Nomenclatura: SPQR-INTELL
 
 **Producto:** SPQR-INTELL (*Autonomous & AI-Native Security Operations Platform*)  

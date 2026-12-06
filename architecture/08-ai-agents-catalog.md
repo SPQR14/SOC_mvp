@@ -139,6 +139,17 @@ Recuperación de conocimiento.
 
 TABULARIUS
 
+### Condiciones de entrada y liberación
+
+La Fase 1 no debe iniciar la implementación operativa de TABULARIUS hasta cumplir estos prerrequisitos:
+
+- ADR-012 aprueba la base vectorial.
+- ADR-013 aprueba el modelo y la estrategia de embeddings.
+- Se selecciona el proveedor, endpoint y modelo de API fundacional bajo ADR-018, y se aprueban las condiciones de tratamiento de datos.
+- Las pruebas verifican recuperación con fuentes citables, aislamiento por tenant y calidad sobre documentación técnica representativa.
+
+Hasta entonces, el trabajo de TABULARIUS se limita a diseño y evaluación; no se presenta RAG como implementado ni disponible en producción.
+
 ---
 
 ## Fase 2

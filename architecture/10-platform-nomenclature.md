@@ -436,12 +436,10 @@ Capa de Inteligencia Artificial.
 ### Componentes Base
 
 ```text
-Ollama
-
+API de modelo fundacional (proveedor/modelo pendientes)
 LangGraph
-
-RAG
-
+Skills por agente
+RAG (obligatorio; implementación pendiente de ADR-012 y ADR-013)
 Knowledge Base
 ```
 
@@ -853,10 +851,14 @@ Shuffle
 
 ## Blueprint
 
-Utilizar únicamente:
+Usar la nomenclatura romana como identidad principal de las capacidades, responsabilidades y relaciones arquitectónicas. Se permiten nombres de herramientas, productos, protocolos y detalles técnicos cuando sean necesarios para describir la implementación; deben aparecer subordinados a la capacidad SPQR correspondiente y no sustituir su identidad.
+
+Cuando se describan tecnologías concretas, distinguir su estado con etiquetas como **Implementación actual**, **Evaluación** o **Roadmap**, según corresponda. No presentar una opción futura o en evaluación como decisión aprobada.
 
 ```text
-Nomenclatura Romana
+Identidad principal: Nomenclatura Romana
+
+Detalle: implementación técnica explícita y con estado documentado
 ```
 
 ---
@@ -864,9 +866,21 @@ Nomenclatura Romana
 ### Correcto
 
 ```text
-PRAETORIUM recibe telemetría de
-SPECULATOR y VIGILES.
+PRAETORIUM recibe telemetría de SPECULATOR y VIGILES.
+
+Implementación actual:
+Wazuh y OpenSearch
 ```
+
+---
+
+### Incorrecto
+
+```text
+PRAETORIUM = Wazuh
+```
+
+Wazuh puede describir una implementación de PRAETORIUM, pero no reemplaza la identidad de la capacidad.
 
 ---
 

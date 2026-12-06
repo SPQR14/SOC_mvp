@@ -1,8 +1,6 @@
 # CASTRUM: Fundamentos de Plataforma
 
-> Este documento define los requisitos de cómputo, redes, almacenamiento y operación de la plataforma SOC en la nube.
-
->
+> Este documento define los requisitos de cómputo, redes, almacenamiento y operación de la primera implementación operativa cloud de CASTRUM. La posible oferta on-premise para clientes con restricciones de uso de la nube se evalúa como una modalidad futura y no forma parte del despliegue inicial aprobado.
 
 > Constituye la base sobre la que se desplegarán todas las capacidades futuras del sistema.
 
@@ -30,7 +28,9 @@ La plataforma debe:
 
 # 2. Perfiles de Cómputo Cloud
 
-Los siguientes perfiles son capacidades de referencia para recursos de cómputo en AWS o GCP, no tamaños de instancias específicos. Deben validarse con pruebas de carga, costos y disponibilidad en el proveedor seleccionado.
+Los siguientes perfiles son capacidades agregadas de referencia para el entorno CASTRUM en AWS o GCP, no tamaños de instancias específicos ni recursos por nodo. Deben validarse con pruebas de carga, costos y disponibilidad en el proveedor seleccionado.
+
+La capacidad de disco de cada perfil no dimensiona por sí sola el almacenamiento persistente de telemetría ni sus respaldos. Estos volúmenes se calculan aparte según ingesta, retención, réplicas, expansión física de índices, crecimiento y recuperación. La conciliación con el escenario piloto se documenta en la [evaluación cloud](../docs/evaluations/cloud-provider-comparison-and-lfpdppp.md).
 
 ## Perfil Mínimo
 
@@ -68,7 +68,7 @@ Orientado a operación continua.
 
 | Red | 1 Gbps |
 
-| Backup | Volumen o almacenamiento cloud independiente |
+| Backup | Cloud First: almacenamiento cloud independiente del volumen primario. On-premise para clientes: destino local dedicado, como NAS, únicamente como opción en evaluación. |
 
 ---
 
@@ -88,9 +88,11 @@ Hasta 10 clientes pequeños.
 
 | Red | 10 Gbps recomendable |
 
-| Backup | NAS administrado o almacenamiento cloud dedicado |
+| Backup | Cloud First: almacenamiento cloud dedicado. On-premise para clientes: NAS o almacenamiento administrado en sitio del cliente, sujeto a evaluación. |
 
 ---
+
+La opción on-premise del perfil MSSP se refiere a una posible plataforma desplegada en la infraestructura del cliente cuando este no pueda usar la nube. No cambia la decisión Cloud First para la primera implementación operativa de SPQR-INTELL y no aprueba un producto NAS, una arquitectura local ni un procedimiento de respaldo. Estos deben definirse para esa modalidad antes de ofrecerla.
 
 # 3. Sistema Operativo Base
 
@@ -241,6 +243,8 @@ Ejemplos:
 
 ---
 
+Los dominios **Management**, **Monitoring**, **Application** y **Data** describen funciones de segmentación en la red virtual cloud; no son nombres de redes Docker. La correspondencia conceptual con las redes de ejecución `soc-*`, incluidos los flujos de telemetría y la ruta de ingreso de agentes y sensores, se documenta en [Redes y conectividad de CASTRUM](../infrastructure/02-networking.md). La modalidad on-premise para clientes requerirá validar esta segmentación en el entorno soportado y sigue en evaluación.
+
 # 7. Redes Docker
 
 ## Red Externa
@@ -325,11 +329,13 @@ soc-data
 
 ## CONSILIUM (IA)
 
-- Ollama
+- API de modelo fundacional (proveedor y modelo pendientes)
 
-- Qwen
+- LangGraph
 
-- Llama
+- Skills por agente
+
+- RAG obligatorio; implementación pendiente de ADR-012 y ADR-013
 
 ---
 
@@ -366,8 +372,6 @@ Menor carga administrativa.
 ## Servicios Expuestos
 
 - Wazuh Dashboard
-
-- OpenSearch Dashboard
 
 - TheHive
 
@@ -435,7 +439,9 @@ HashiCorp Vault.
 
 ---
 
-# 12. Estructura Oficial del Repositorio
+# 12. Estructura Propuesta del Repositorio de Implementación
+
+> Esta es una propuesta para un repositorio de implementación futura; no describe la estructura actual de este repositorio documental. Las carpetas se crearán cuando existan artefactos reales.
 
 ```text
 
@@ -445,7 +451,7 @@ soc-platform/
 
 ├── diagrams/
 
-├── docker/
+├── infrastructure/
 
 ├── configs/
 
@@ -485,9 +491,11 @@ soc-platform/
 
 ---
 
-# 13. Estrategia de Almacenamiento
+# 13. Niveles de Criticidad para Recuperación
 
-## Tier 1
+Estos niveles expresan criticidad y prioridad de recuperación; no son los niveles de almacenamiento hot, warm y archive ni definen por sí solos la retención. La política de retención se especifica en [Privacidad y Protección de Datos](../architecture/06-privacy-and-data-protection.md), [PRAETORIUM](03-siem-layer.md) y [VIGILES](04-network-detection-layer.md).
+
+## Nivel 1: Crítico
 
 Datos críticos.
 
@@ -499,9 +507,11 @@ Ejemplos:
 
 - TheHive
 
+- Evidencia y artefactos asociados a casos de clientes
+
 ---
 
-## Tier 2
+## Nivel 2: Configuración
 
 Configuración.
 
@@ -515,17 +525,17 @@ Ejemplos:
 
 ---
 
-## Tier 3
+## Nivel 3: Documentación General
 
 Documentación.
 
 Ejemplos:
 
-- Informes
+- Documentación interna de la plataforma
 
-- Evidencias
+- Informes internos
 
-- Reportes
+- Reportes sanitizados sin evidencia ni datos de clientes
 
 ---
 
@@ -547,7 +557,7 @@ Incluye:
 
 ## Backup Semanal
 
-Datos.
+Respaldo completo de referencia para los datos críticos.
 
 Incluye:
 
@@ -557,19 +567,31 @@ Incluye:
 
 ---
 
-## Backup Mensual
+## Puntos de Recuperación Diarios
 
-Prueba de restauración.
+Mantener un punto de recuperación recuperable de los datos críticos al menos cada 24 horas, además del respaldo completo semanal.
+
+- Usar copias incrementales solo cuando el mecanismo disponible las soporte y se valide su restauración.
+- Si no se soportan incrementales, realizar copias completas con frecuencia diaria.
+- Proteger las copias fuera del almacenamiento primario.
 
 ---
 
-## Objetivos
+## Backup Mensual
+
+Prueba de restauración de los respaldos. Medir los resultados y compararlos con las referencias actuales de RPO de 24 horas y RTO de 4 horas; los valores no son SLA ni objetivos finales aprobados por servicio.
+
+---
+
+## Referencias de recuperación
+
+Los valores siguientes son referencias de diseño para CASTRUM, no compromisos de servicio. El alcance por componente y tenant, así como su aprobación final, siguen pendientes.
 
 ### RPO
 
 ```text
 
-24 horas
+Máximo 24 horas
 
 ```
 
@@ -670,6 +692,8 @@ Disponer de trazabilidad completa.
 90 días
 
 ```
+
+Este periodo aplica a logs operativos internos de Docker, sistema y auditoría. La telemetría de seguridad de clientes sigue el ciclo total de 365 días definido en los documentos de PRAETORIUM y VIGILES.
 
 ---
 

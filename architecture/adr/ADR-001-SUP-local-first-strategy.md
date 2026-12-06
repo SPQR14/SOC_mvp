@@ -24,4 +24,4 @@ Esta decisión ya no define la estrategia vigente. ADR-016 la reemplaza y establ
 ## Referencias
 
 - [ADR-016: Cloud First Strategy](ADR-016-cloud-first-strategy.md)
-- [Estrategia Cloud: AWS vs GCP](03-local-vs-aws-vs-gcp.md)
+- [Estrategia Cloud: AWS vs GCP](../03-cloud-provider-selection-aws-gcp.md)

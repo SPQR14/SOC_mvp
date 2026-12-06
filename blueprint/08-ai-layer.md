@@ -2,6 +2,8 @@
 Este documento define la arquitectura, principios, capacidades y roadmap de la capa de Inteligencia Artificial de la plataforma SOC.
 CONSILIUM constituye una capacidad transversal cuyo objetivo es aumentar la productividad operativa, reducir tiempos de análisis y convertir conocimiento técnico en capacidades escalables para una futura plataforma MSSP.
 
+Las propuestas de implementación que aún no son decisiones aprobadas se mantienen separadas del contenido normativo en la sección **22. Evaluaciones pendientes**.
+
 --------------------------------------------------------------------------------
 
 ### 1. Objetivo
@@ -39,7 +41,7 @@ Toda conclusión relevante debe incluir:
 --------------------------------------------------------------------------------
 
 #### Security by Design
-La IA deberá tratar toda entrada como potencialmente hostil. <comment-tag>Excelente principio, pero requiere implementación técnica explícita más adelante. Los logs provenientes de endpoints o red pueden contener ataques de "Indirect Prompt Injection" (ej. comandos maliciosos con instrucciones ocultas para engañar al agente de triage). Debes añadir una capa de sanitización estructural, delimitación estricta entre instrucciones del sistema y datos crudos (XML/JSON tagging), y validación de salida (Guardrails) antes de que los agentes procesen telemetría externa.</comment-tag>
+La IA deberá tratar toda entrada como potencialmente hostil.
 
 --------------------------------------------------------------------------------
 
@@ -96,8 +98,6 @@ AIOrchestrator
 
 
 ```
-<comment-tag>Error conceptual en el flujo arquitectónico: El diagrama muestra una comunicación unidireccional desde AIOrchestrator hacia los agentes y luego al analista. En un enfoque moderno de agentes especialistas de seguridad informática, los agentes requieren un bucle agéntico (ReAct / Tool-Use) bidireccional: deben poder invocar herramientas (consultar OpenSearch, lanzar analizadores en Cortex, leer casos en TheHive) de forma iterativa, validar resultados y colaborar entre sí bajo un estado compartido (LangGraph State) antes de entregar un veredicto consolidado al analista.</comment-tag>
-
 --------------------------------------------------------------------------------
 
 ### 4. Arquitectura Técnica
@@ -106,7 +106,7 @@ Responsable de:
 *  Coordinar agentes.
 *  Gestionar contexto.
 *  Controlar flujos.
-*  Integrar herramientas. <comment-tag>Falta estandarizar la integración de herramientas. Se recomienda adoptar MCP (Model Context Protocol) o interfaces de Tool-Calling tipadas con Pydantic/JSON Schema estrictos para que cada agente especialista tenga acceso únicamente a las herramientas de su dominio (Principio de Mínimo Privilegio aplicado a agentes de IA).</comment-tag>
+*  Integrar herramientas.
 
 --------------------------------------------------------------------------------
 
@@ -126,44 +126,27 @@ LangGraph.
 *  Workflows complejos.
 *  Multiagente.
 *  Trazabilidad.
-*  Escalabilidad futura. <comment-tag>Aprovecha los "Checkpointers" persistentes y la función `interrupt_before` nativa de LangGraph para materializar técnicamente el principio de "Human Oversight" en acciones críticas de contención.</comment-tag>
+*  Escalabilidad futura.
 
 --------------------------------------------------------------------------------
 
-### 5. Modelos Base
-#### Runtime Autogestionado
+### 5. Modelo Fundacional mediante API
 
-Ollama.
+CONSILIUM consumirá un modelo fundacional mediante API. No se implementará Ollama ni inferencia local. El proveedor, endpoint, modelo y versión siguen pendientes según ADR-018.
 
---------------------------------------------------------------------------------
+#### Skills por Agente
 
-#### Objetivo
-Ejecutar modelos en infraestructura cloud controlada por SPQR-INTELL, sin depender de APIs de modelos administradas por terceros. El cómputo y almacenamiento utilizados en AWS o GCP sí generan costos.
+Las skills se definirán en la aplicación e incluirán propósito, instrucciones, herramientas permitidas, fuentes de datos autorizadas, formato de entrada y salida, controles de aprobación y pruebas. Los permisos se harán cumplir fuera del modelo.
 
---------------------------------------------------------------------------------
+#### Capacidades por Evaluar
 
-#### Modelos Iniciales
-##### Qwen 2.5
-Uso principal:
-*  Triage.
-*  Clasificación.
-*  Búsqueda contextual.
+- OPTIO: triage, clasificación y priorización.
+- EXPLORATOR: análisis de evidencia, investigación y generación de consultas.
+- ARCHITECTUS: generación y revisión de reglas de detección.
+- SCRIBA: reportes y explicaciones técnicas.
+- TABULARIUS: consulta de conocimiento mediante RAG, una vez resueltas las decisiones de almacenamiento vectorial y embeddings.
 
---------------------------------------------------------------------------------
-
-##### Llama 3
-Uso principal:
-*  Reporting.
-*  Explicaciones.
-*  Generación de contenido técnico. <comment-tag>Error de dimensionamiento y concurrencia: Ejecutar simultáneamente dos familias de modelos distintos (Qwen 2.5 y Llama 3) en Ollama sobre un servidor con 32 GB de RAM (como se definió en CASTRUM) provocará intercambio constante de modelos en memoria (model swapping), latencias altas y posibles caídas por falta de VRAM/RAM. Es mucho más eficiente estandarizar un único modelo base robusto (ej. Qwen 2.5 14B/32B o Llama 3.1/3.3 cuantizado) especializado mediante System Prompts, herramientas y adaptadores LoRA según el rol del agente.</comment-tag>
-
---------------------------------------------------------------------------------
-
-##### Alternativas Futuras
-*  DeepSeek
-*  Mixtral
-*  Claude
-*  Gemini
+Los modelos candidatos y sus ventajas y desventajas para SPQR-INTELL están en [Evaluación de modelos de IA](../docs/evaluations/foundation-models.md). Gemini 4 es candidato preferente a evaluar si se selecciona GCP; no está aprobado.
 
 --------------------------------------------------------------------------------
 
@@ -223,7 +206,6 @@ Técnicas ATT&CK
 
 
 ```
-<comment-tag>Riesgo operativo grave: Permitir que un LLM genere y ejecute consultas OpenSearch DSL directamente sin validación puede derivar en alucinaciones de campos (esquema ECS) o consultas no acotadas (wildcards masivos) que degraden o tumben PRAETORIUM. EXPLORATOR debe operar con un "Query Validator & Sandbox" que verifique sintaxis, limite ventanas de tiempo y bloquee consultas costosas antes de ejecutarlas.</comment-tag>
 
 --------------------------------------------------------------------------------
 
@@ -279,7 +261,7 @@ Informe Técnico
 
 ### 7. Arquitectura Multiagente
 #### Objetivo
-Separar responsabilidades. <comment-tag>Para que actúen verdaderamente como "especialistas de seguridad informática" y no como simples chatbots con distintos prompts, cada agente debe definirse por 4 pilares: (1) Persona y metodología forense/analítica específica, (2) Conjunto exclusivo de herramientas autorizadas (Read-Only vs Write), (3) Esquema de salida estructurado obligatorio (JSON) para interoperabilidad entre agentes, y (4) Criterios de escalado al supervisor.</comment-tag>
+Separar responsabilidades.
 
 --------------------------------------------------------------------------------
 
@@ -306,7 +288,7 @@ Responsable de:
 Responsable de:
 *  Crear reglas.
 *  Mapear ATT&CK.
-*  Proponer mejoras. <comment-tag>La función de QA mencionada en el documento de CENTURIO está integrada en ARCHITECTUS; automatizar la validación (por ejemplo, con `sigma-cli` y pruebas contra logs benignos) puede formar parte del flujo de este agente.</comment-tag>
+*  Proponer mejoras.
 
 --------------------------------------------------------------------------------
 
@@ -387,7 +369,7 @@ antes de generar respuestas.
 #### Ventajas
 *  Consistencia.
 *  Precisión.
-*  Trazabilidad. <comment-tag>Vacío en el Stack Tecnológico: Se especifica una arquitectura RAG completa, pero en el documento "Technology Stack" no se incluyó ninguna base de datos vectorial (ej. Qdrant, pgvector o el motor k-NN de OpenSearch) ni un modelo de Embeddings local (ej. `bge-m3` o `nomic-embed-text`). Es indispensable definir el motor vectorial y la estrategia de chunking (especialmente para reglas YAML de Sigma y código) para que esta sección sea viable.</comment-tag>
+*  Trazabilidad.
 
 --------------------------------------------------------------------------------
 
@@ -473,7 +455,7 @@ Contexto de investigación activa.
 --------------------------------------------------------------------------------
 
 #### Memoria a Largo Plazo
-Base de conocimiento histórica. <comment-tag>Definir la tecnología de persistencia: La memoria a corto plazo debe implementarse mediante el estado de sesión en Redis o PostgreSQL (LangGraph Checkpointer) vinculado al `Case ID`, mientras que la memoria a largo plazo requiere indexación vectorial con metadatos obligatorios de `tenant_id` y fecha para evitar contaminación de contexto histórico.</comment-tag>
+Base de conocimiento histórica.
 
 --------------------------------------------------------------------------------
 
@@ -492,7 +474,7 @@ Revisar:
 --------------------------------------------------------------------------------
 
 #### Principio
-Mínima exposición necesaria. <comment-tag>Para cumplir con la LFPDPPP y evitar fugas de secretos en los prompts o logs de auditoría de IA, se debe incorporar un middleware de enmascaramiento/anonimización (PII & Secret Redaction, ej. Microsoft Presidio) antes de que los datos lleguen al LLM, especialmente si en el futuro se habilitan modelos externos en la nube (Claude/Gemini).</comment-tag>
+Mínima exposición necesaria.
 
 --------------------------------------------------------------------------------
 
@@ -630,15 +612,15 @@ Permitir operaciones multi-tenant.
 --------------------------------------------------------------------------------
 
 #### Principio
-Un agente nunca debe mezclar información entre tenants. <comment-tag>A nivel de implementación RAG, el aislamiento multi-tenant no debe depender de instrucciones en el prompt ("no uses datos de otro cliente"), sino de filtrado estricto a nivel de base de datos vectorial (Metadata Filtering obligatorio por `tenant_id` inyectado desde el token de sesión del SOAR/SIEM) y colecciones separadas por cliente.</comment-tag>
+Un agente nunca debe mezclar información entre tenants.
 
 --------------------------------------------------------------------------------
 
 ### 21. Criterios de Aceptación
 CONSILIUM se considerará implementado cuando:
-*  [ ] Ollama esté operativo.
+*  [ ] Se haya seleccionado y aprobado el proveedor, endpoint y modelo de API, y se validen las condiciones de tratamiento de datos.
 *  [ ] Exista arquitectura multiagente.
-*  [ ] Exista estrategia RAG.
+*  [ ] Exista RAG operativo para los agentes que consulten conocimiento documental, con ADR-012 y ADR-013 aprobadas.
 *  [ ] Exista integración con PRAETORIUM.
 *  [ ] Exista integración con IR.
 *  [ ] Exista integración con LEGATUS.
@@ -647,3 +629,23 @@ CONSILIUM se considerará implementado cuando:
 *  [ ] Exista modelo de seguridad.
 *  [ ] Exista aislamiento multi-tenant.
 *  [ ] Existan agentes de triage, hunting, reporting y detección.
+
+--------------------------------------------------------------------------------
+
+### 22. Evaluaciones pendientes
+
+Los siguientes puntos provienen de anotaciones editoriales. Se conservan como propuestas para evaluación, no como requisitos aprobados ni decisiones de tecnología. Cualquier adopción debe pasar por los procesos de arquitectura, seguridad y privacidad correspondientes.
+
+| Tema | Propuesta por evaluar |
+|---|---|
+| Manejo de entradas hostiles | Los logs de endpoints y red pueden contener instrucciones maliciosas dirigidas al modelo. Evaluar sanitización estructural, separación explícita entre instrucciones y datos, delimitación de entradas (por ejemplo, XML o JSON) y validación de salidas antes de procesar telemetría externa. |
+| Flujo multiagente | Evaluar si el flujo unidireccional del diagrama debe evolucionar a un ciclo de uso de herramientas en el que los agentes consulten OpenSearch, Cortex y TheHive de forma iterativa, validen hallazgos y compartan estado antes de entregar resultados al analista. ReAct, Tool-Use y LangGraph State son referencias por evaluar, no decisiones adicionales. |
+| Integración de herramientas | Comparar MCP con interfaces de tool-calling tipadas mediante Pydantic o JSON Schema; evaluar permisos limitados por agente y dominio. Ningún estándar adicional está aprobado por esta anotación. |
+| Supervisión humana | Evaluar checkpointers persistentes y `interrupt_before` de LangGraph para pausar acciones críticas y facilitar la aprobación humana. No implica autorización para que agentes ejecuten contención sin los controles definidos. |
+| Consultas de EXPLORATOR | Evaluar validación de sintaxis y campos, límites de tiempo y costo, y aislamiento de las consultas generadas para OpenSearch. Un validador o sandbox es una propuesta de control; no se ha seleccionado una implementación. |
+| Contrato de cada agente | Definir y evaluar persona/metodología, herramientas autorizadas (solo lectura o escritura), formato estructurado de salida —por ejemplo, JSON— y criterios para escalar al supervisor. |
+| QA de detecciones | Evaluar si ARCHITECTUS debe integrar parte de la validación de CENTURIO, por ejemplo, con `sigma-cli` y pruebas contra logs benignos. No se asigna esta responsabilidad como decisión aprobada. |
+| Tecnología RAG | Comparar Qdrant, pgvector y k-NN de OpenSearch como posibles motores vectoriales; evaluar modelos de embeddings como `bge-m3` o `nomic-embed-text`, así como chunking para reglas Sigma en YAML y código. Ninguna tecnología de la lista está seleccionada. |
+| Persistencia de memoria | Evaluar estado de sesión de LangGraph asociado a `Case ID`, con Redis o PostgreSQL como opciones para memoria de corto plazo, y almacenamiento vectorial con metadatos de tenant y fecha para memoria de largo plazo. El diseño de persistencia sigue pendiente. |
+| Minimización y redacción | Evaluar el enmascaramiento de datos personales y secretos antes de enviar contexto al modelo o registrar prompts. Microsoft Presidio es un ejemplo no aprobado; el control debe contemplar el tratamiento de datos definido para el proveedor de modelo. |
+| Aislamiento de RAG por tenant | Evaluar filtros de metadatos y separación de colecciones o espacios por tenant, con el `tenant_id` derivado de una identidad autenticada y no solo de instrucciones en el prompt. La tecnología de recuperación sigue pendiente. |

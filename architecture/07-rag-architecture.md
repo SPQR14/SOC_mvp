@@ -4,6 +4,14 @@
 
 ---
 
+## Estado de Implementación
+
+RAG es un requisito arquitectónico obligatorio según ADR-011 para los agentes que consultan conocimiento documental. Esta especificación no representa una implementación operativa. La base vectorial y el modelo de embeddings siguen pendientes por ADR-012 y ADR-013; la API y el modelo fundacional se rigen por ADR-018 y también siguen pendientes de selección.
+
+TABULARIUS podrá iniciar su implementación operativa cuando esas decisiones estén aprobadas y se hayan validado privacidad, aislamiento por tenant, trazabilidad de fuentes y calidad de recuperación.
+
+---
+
 # Objetivo
 
 Reducir alucinaciones y aumentar la calidad de las respuestas generadas por los agentes IA.
@@ -157,10 +165,9 @@ Alternativas:
 
 ---
 
-## LLM
+## Modelo Fundacional
 
-- Qwen
-- Llama
+El modelo fundacional se consumirá mediante API. El proveedor, endpoint y modelo no están seleccionados; los candidatos se comparan en [Evaluación de modelos de IA](../docs/evaluations/foundation-models.md). La decisión de modelo fundacional no selecciona el modelo de embeddings ni la base vectorial.
 
 ---
 

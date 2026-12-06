@@ -1,3 +1,5 @@
+> **Estado:** propuesta futura no aprobada; no forma parte del MVP. La implementación actual de SPECULATOR es Wazuh Agent.
+
 # SPECULATOR: Propuesta de Agente de Auditoría para Windows (Kernel-Mode EDR/Audit)
 
 > Esta es una propuesta para una posible implementación futura de un agente propio en kernel. La implementación actual de SPECULATOR para el MVP es Wazuh Agent; este documento no cambia ese estado ni aprueba el agente propio.
@@ -94,6 +96,8 @@ Para garantizar una adopción transparente y agnóstica al usuario en entornos c
 
 Siguiendo los principios de la plataforma SOC, toda la infraestructura de servidor es **100% Open Source**, basada en contenedores y diseñada para despliegue cloud en AWS o GCP. La selección final del proveedor está pendiente; una arquitectura híbrida podrá evaluarse en el futuro, pero no forma parte del despliegue inicial.
 
+Los componentes de este backend pertenecen a una propuesta futura para un agente propio de SPECULATOR y no constituyen el stack aprobado del MVP. Vector y Redpanda son candidatos de evaluación futura, no decisiones de implementación.
+
 ```mermaid
 flowchart LR
     subgraph Endpoints ["Flota Windows (Miles de Endpoints)"]
@@ -101,7 +105,7 @@ flowchart LR
         A2["Agente Kernel Windows N"]
     end
 
-    subgraph CloudEdge ["Capa de Ingesta Cloud (Kubernetes / Docker)"]
+    subgraph CloudEdge ["Capa de Ingesta Cloud (propuesta futura; Kubernetes / Docker por evaluar)"]
         LB["Traefik / Envoy Proxy (Terminación mTLS)"]
         COL["OpenTelemetry Collector / Vector (Rust)"]
         BUS["Apache Kafka / Redpanda (Event Streaming)"]
@@ -130,8 +134,8 @@ flowchart LR
 | :--- | :--- | :--- |
 | **Protocolo de Transporte** | **gRPC + Protocol Buffers + Zstd** | Serialización binaria ultra rápida que reduce el ancho de banda hasta en un 85% frente a JSON plano. |
 | **Gateway y Seguridad** | **Envoy Proxy / Traefik + Step-CA** | Autenticación mutua TLS (mTLS) por certificado de máquina, *rate-limiting* y balanceo de carga. |
-| **Pipeline de Ingesta** | **Vector (by Datadog, Open Source en Rust)** | Procesamiento de altísimo rendimiento, enriquecimiento, normalización a esquema **OCSF** (*Open Cybersecurity Schema Framework*) y enrutamiento dual. |
-| **Streaming / Buffer** | **Redpanda (compatible con API Kafka)** | Cola de mensajes distribuida escrita en C++ sin dependencias de JVM/ZooKeeper; absorbe picos masivos de telemetría sin pérdida de datos. |
+| **Pipeline de Ingesta (candidato futuro)** | **Vector (by Datadog, Open Source en Rust)** | Candidato para recolectar, transformar, normalizar, filtrar y enrutar telemetría. Evaluar si las pruebas justifican un pipeline común o varios destinos; validar formatos, confiabilidad de entrega, consumo de recursos y operación. No forma parte del MVP ni establece la integración con Wazuh. |
+| **Streaming / Buffer (candidato futuro)** | **Redpanda (compatible con API Kafka)** | Candidato para desacoplar productores y consumidores, amortiguar picos, conservar eventos para replay y habilitar varios destinos. Evaluar solo si las mediciones requieren buffering durable, replay o consumidores independientes; considerar almacenamiento, seguridad, monitoreo, respaldo, alta disponibilidad y costo. No se justifica únicamente por un promedio de 50 GB diarios. |
 | **Base de Datos de Logs** | **ClickHouse** | Base de datos columnar de estado del arte para telemetría masiva. Permite consultas analíticas y auditorías forenses sobre miles de millones de eventos en milisegundos, con una compresión de almacenamiento 10x superior a soluciones tradicionales. |
 | **Integración SIEM/SOC** | **OpenSearch** | Reenvío selectivo de alertas de alta fidelidad y eventos correlacionados hacia el SOC existente. |
 | **Base de Datos Relacional** | **PostgreSQL 16** | Almacenamiento de inventario de activos, estado de salud de agentes, políticas de auditoría por OU/Tenant, usuarios y auditoría de cambios. |
@@ -177,7 +181,7 @@ El panel web centralizado proporciona control total sobre la flota Windows:
 
 * **Fase 1 (Semanas 1-4): Cimientos y Telemetría Base**
   * Desarrollo del servicio base en Rust (Ring 3) + integración con proveedores ETW de Kernel y Sysmon/WFP.
-  * Despliegue del pipeline cloud (Vector + ClickHouse + PostgreSQL).
+  * Prototipo del pipeline cloud con Vector, ClickHouse y PostgreSQL, sujeto a evaluación y decisiones futuras; no implica su aprobación para el stack del MVP.
 * **Fase 2 (Semanas 5-8): Controlador Minifilter y Blindaje Ring 0**
   * Desarrollo del driver Minifilter y `ObRegisterCallbacks` en C/C++ (WDK).
   * Firma de controladores (EV Code Signing / Microsoft Hardware Dev Center) y pruebas de estrés con *Driver Verifier*.

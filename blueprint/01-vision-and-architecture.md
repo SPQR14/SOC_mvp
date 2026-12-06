@@ -40,7 +40,7 @@ Construir una plataforma capaz de:
 
 ## Corto Plazo
 
-Construir una plataforma funcional en AWS o GCP, manteniendo portabilidad y evitando dependencias críticas de servicios exclusivos de un proveedor.
+Construir la primera plataforma operada por SPQR-INTELL en AWS o GCP, manteniendo portabilidad y evitando dependencias críticas de servicios exclusivos de un proveedor. Evaluar por separado una futura modalidad on-premise para clientes con restricciones de uso de la nube; no forma parte del alcance inicial aprobado.
 
 ### Resultado esperado
 
@@ -115,7 +115,7 @@ La plataforma no dependerá de servicios exclusivos de un proveedor cloud.
 
 - Shuffle
 
-- Ollama
+- API de modelo fundacional (proveedor y modelo pendientes)
 
 ### Incorrecto como dependencia central
 
@@ -235,109 +235,111 @@ La plataforma no pretende sustituir:
 
 ---
 
-# 5. Dominios Funcionales
+# 5. Capacidades Arquitectónicas
 
-La arquitectura se divide en seis dominios principales.
+SPQR-INTELL se organiza en nueve capacidades arquitectónicas. Son responsabilidades complementarias, no etapas estrictamente secuenciales: CASTRUM proporciona la infraestructura base e IMPERIUM ejerce gobierno transversal.
 
 ---
 
-## SPECULATOR y VIGILES: Recolección
+## CASTRUM: Infraestructura Base
 
-Responsable de recopilar telemetría.
+Proporciona la infraestructura cloud y los servicios de plataforma sobre los que se despliegan las demás capacidades.
+
+---
+
+## SPECULATOR: Inteligencia de Endpoints
+
+Recopila telemetría de los endpoints administrados.
 
 ### Fuentes previstas
 
 - Windows
-
 - Linux
-
 - Aplicaciones
 
-- Suricata
+---
 
+## VIGILES: Detección de Red
+
+Proporciona visibilidad y detección sobre el tráfico de red mediante sensores.
+
+### Fuentes previstas
+
+- Suricata
 - Zeek
 
+---
+
+## PRAETORIUM: Security Data Platform
+
+Recibe y centraliza telemetría para su almacenamiento, búsqueda, correlación y consulta.
+
+### Fuentes previstas
+
+- SPECULATOR
+- VIGILES
 - Cloud Providers
 
 ---
 
 ## CENTURIO: Detección
 
-Responsable de identificar actividad sospechosa.
+Identifica actividad sospechosa y mantiene la lógica de detección.
 
 ### Componentes
 
 - Sigma
-
 - Wazuh Rules
-
 - Suricata Rules
-
 - Zeek Scripts
-
----
-
-## TRIBUNUS: Investigación de Incidentes
-
-Responsable del análisis.
-
-### Actividades
-
-- Pivoting
-
-- Correlación
-
-- Hunting
-
-- Enriquecimiento
 
 ---
 
 ## TRIBUNUS: Respuesta a Incidentes
 
-Responsable de la gestión de incidentes.
+Gestiona el ciclo de vida de los incidentes, incluidos los casos, las evidencias, la coordinación de la respuesta y el seguimiento. La investigación puede incluir pivoting, correlación, hunting y enriquecimiento; EXPLORATOR apoya estas actividades desde CONSILIUM, mientras TRIBUNUS conserva la responsabilidad sobre el flujo del incidente.
 
 ### Actividades
 
 - Casos
-
 - Evidencias
-
+- Pivoting y correlación
+- Hunting y enriquecimiento
 - Contención
-
 - Seguimiento
 
 ---
 
 ## LEGATUS: Automatización
 
-Responsable de la automatización.
+Orquesta workflows e integraciones para apoyar la respuesta, con los controles de aprobación que correspondan.
 
 ### Actividades
 
 - SOAR
-
 - Integraciones
-
 - Workflows
-
 - Escalado
 
 ---
 
 ## CONSILIUM: Inteligencia Artificial
 
-Responsable del soporte analítico.
+Proporciona soporte analítico mediante agentes especializados.
 
-### Funciones previstas
+### Funciones y agentes previstos
 
-- Triage
+- OPTIO: triage y priorización
+- EXPLORATOR: threat hunting e investigación asistida
+- ARCHITECTUS: ingeniería de detección y validación de calidad
+- SCRIBA: reporting
+- TABULARIUS: recuperación de conocimiento y RAG
 
-- Hunting
+---
 
-- Reporting
+## IMPERIUM: Gobierno
 
-- Detección asistida
+Aplica gobierno y controles de forma transversal a las capacidades de SPQR-INTELL, incluidos acceso, auditoría, cumplimiento y separación por tenant.
 
 ---
 
@@ -345,19 +347,55 @@ Responsable del soporte analítico.
 
 ## Flujo General
 
+CASTRUM proporciona la infraestructura base e IMPERIUM gobierna las capacidades de forma transversal. SPECULATOR y VIGILES son fuentes independientes que convergen en PRAETORIUM. CONSILIUM asiste a las capacidades operativas; sus agentes no sustituyen las responsabilidades de CENTURIO ni TRIBUNUS.
+
 ```mermaid
-
 flowchart TB
+    Endpoints["Endpoints<br/>Windows, Linux y aplicaciones"] --> Spec["SPECULATOR"]
+    Network["Tráfico de red"] --> Vig["VIGILES"]
+    Cloud["Fuentes cloud"] --> Prae["PRAETORIUM"]
 
-A[Fuentes de Telemetría]
---> B[SPECULATOR y VIGILES]
-B --> C[PRAETORIUM]
-C --> D[CENTURIO]
-D --> E[TRIBUNUS]
-E --> F[LEGATUS]
-F --> G[CONSILIUM]
-G --> H[SCRIBA]
+    Spec --> Prae
+    Vig --> Prae
+    Prae --> Cent["CENTURIO"]
+    Cent --> Trib["TRIBUNUS"]
+    Trib <--> Leg["LEGATUS"]
 
+    subgraph Cons["CONSILIUM: Inteligencia Artificial"]
+        Optio["OPTIO<br/>Triage"]
+        Explorator["EXPLORATOR<br/>Hunting e investigación asistida"]
+        Architectus["ARCHITECTUS<br/>Detección y QA"]
+        Scriba["SCRIBA<br/>Reporting"]
+        Tabularius["TABULARIUS<br/>Conocimiento y RAG"]
+    end
+
+    Prae --> Optio
+    Prae --> Explorator
+    Trib --> Explorator
+    Cent --> Architectus
+    Trib --> Scriba
+    Scriba --> Reports["Informes"]
+    Tabularius -.-> Optio
+    Tabularius -.-> Explorator
+    Tabularius -.-> Architectus
+    Tabularius -.-> Scriba
+
+    Castrum["CASTRUM<br/>Infraestructura base"]
+    Imperium["IMPERIUM<br/>Gobierno transversal"]
+    Castrum -.-> Spec
+    Castrum -.-> Vig
+    Castrum -.-> Prae
+    Castrum -.-> Cent
+    Castrum -.-> Trib
+    Castrum -.-> Leg
+    Castrum -.-> Cons
+    Imperium -.-> Spec
+    Imperium -.-> Vig
+    Imperium -.-> Prae
+    Imperium -.-> Cent
+    Imperium -.-> Trib
+    Imperium -.-> Leg
+    Imperium -.-> Cons
 ```
 
 ---
@@ -454,15 +492,17 @@ Wazuh Agents
 
 ---
 
-## CONSILIUM (Ollama + LangGraph)
+## CONSILIUM (API de modelo fundacional + LangGraph)
 
 ### Componentes
 
-- Ollama
+- API de modelo fundacional (proveedor y modelo pendientes)
 
-- Qwen
+- LangGraph
 
-- Llama
+- Skills por agente
+
+- RAG obligatorio; implementación pendiente de ADR-012 y ADR-013
 
 ### Funciones
 

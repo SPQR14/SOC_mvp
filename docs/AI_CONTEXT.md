@@ -54,9 +54,11 @@ Investigation no es un agente separado: corresponde a EXPLORATOR. QA no es un ag
 
 - **Cloud First:** la primera implementación operativa será en la nube. El proveedor y los servicios gestionados siguen pendientes de selección.
 - **Contenedores:** Docker y Docker Compose forman parte de CASTRUM. Kubernetes, K3s y OpenShift están fuera del alcance inicial.
+- **Infraestructura como código:** Terraform está aprobado para gestionar infraestructura. Su aprobación no significa que los entornos, módulos o despliegues estén implementados; el proveedor cloud sigue pendiente.
 - **PRAETORIUM:** Wazuh y OpenSearch son la base inicial. ClickHouse es una evolución analítica futura y no forma parte del MVP inicial.
 - **SPECULATOR:** la implementación actual es Wazuh Agent. Un agente propio de kernel es una propuesta futura, no una decisión aprobada para el MVP.
 - **VIGILES:** Suricata y Zeek son las tecnologías seleccionadas. La ubicación de los sensores y el método de captura dependen del entorno y aún requieren diseño.
+- **Pipeline de telemetría:** Vector es candidato de evaluación futura para procesar y enrutar eventos de VIGILES. Redpanda es candidato futuro si las mediciones justifican buffering durable, replay o varios consumidores. Ninguno forma parte del stack aprobado o del MVP.
 - **CONSILIUM:** Ollama es el runtime autogestionado documentado. RAG es un requisito arquitectónico; la base vectorial y el modelo de embeddings siguen pendientes de decisión.
 - **MSSP:** el aislamiento por tenant, el control de acceso, la auditoría y la segregación de datos son objetivos de diseño; no asumir que ya están implementados.
 - **CASTRUM:** los perfiles de capacidad y objetivos de recuperación son referencias que deben validarse. La cantidad final de hosts no está fijada.

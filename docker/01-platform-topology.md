@@ -2,354 +2,334 @@
 
 ## 1. Objetivo
 
-Describir cómo se organiza físicamente CASTRUM y cómo aloja los componentes de SPQR-INTELL. Este documento establece una especificación conceptual de despliegue para orientar el diseño posterior, sin definir configuraciones ejecutables.
+Describir cómo se organiza físicamente CASTRUM y cómo aloja las capacidades de SPQR-INTELL. Este documento define la topología conceptual de despliegue y las relaciones entre cómputo, redes, servicios y almacenamiento persistente.
 
-La topología busca separar el acceso externo, la administración, las aplicaciones y los datos; limitar la exposición de servicios; y permitir la recuperación de la plataforma.
+La topología es una especificación de diseño. No representa una instalación existente ni selecciona un proveedor cloud.
 
 ## 2. Alcance
 
 ### Incluye
 
-- Los perfiles de capacidad de referencia para CASTRUM.
-- La relación entre los hosts de plataforma y las capacidades SPQR-INTELL.
-- La segmentación conceptual de redes.
-- Las convenciones de nombres, persistencia, certificados y DNS interno.
-- Los principios de observabilidad, respaldo y recuperación.
+- Los perfiles de capacidad de cómputo de CASTRUM.
+- La ubicación conceptual de los componentes aprobados.
+- Los flujos de telemetría y operación entre las capas SPQR-INTELL.
+- La segmentación lógica de redes de contenedores.
+- Los criterios de persistencia, certificados, secretos, DNS, observabilidad, respaldos y recuperación.
 
 ### No incluye
 
-- Artefactos ejecutables ni parámetros concretos de implementación.
-- La selección de un proveedor cloud o de servicios gestionados.
-- La topología específica de captura de tráfico para VIGILES.
-- La implementación futura de ClickHouse, Vault u otras tecnologías en evaluación.
-
-Las capacidades mencionadas como actuales corresponden a la línea base documental. Su inclusión no implica que ya estén desplegadas o validadas en producción.
+- Artefactos ejecutables de despliegue ni automatización.
+- Parámetros concretos de servicios, sistemas operativos o redes.
+- La selección de proveedor, región o servicio cloud.
+- La definición de alta disponibilidad, clústeres o distribución final de componentes entre hosts.
+- La implementación de componentes que estén en evaluación o roadmap.
 
 ## 3. Requisitos de Infraestructura
 
-Los siguientes perfiles provienen de los fundamentos de CASTRUM y son referencias de capacidad, no tamaños de una instancia específica. Deben validarse con pruebas de carga, costos y disponibilidad antes del despliegue.
+Los perfiles siguientes son referencias de capacidad. Deben validarse con mediciones de ingesta, retención, consultas, sensores y carga de modelos antes de establecer el tamaño de producción.
 
-| Perfil | CPU | RAM | Disco | Redes |
-|---|---:|---:|---|---|
-| Mínimo | 8 vCPU | 32 GB | 1 TB SSD | 1 Gbps |
-| Recomendado | 16 vCPU | 64 GB | 2 TB NVMe | 1 Gbps |
-| MSSP inicial | 32 vCPU | 128 GB | 4 TB NVMe | 10 Gbps recomendado |
+| Perfil | CPU | RAM | Disco | Red |
+|---|---:|---:|---:|---:|
+| Mínimo: pruebas de concepto | 8 vCPU | 32 GB | 1 TB SSD | 1 Gbps |
+| Recomendado: operación continua | 16 vCPU | 64 GB | 2 TB NVMe | 1 Gbps |
+| MSSP inicial: hasta 10 clientes pequeños | 32 vCPU | 128 GB | 4 TB NVMe | 10 Gbps recomendado |
 
-El perfil mínimo está orientado a pruebas de concepto en la nube; el recomendado, a operación continua; y el perfil MSSP inicial, a una operación de hasta diez clientes pequeños. El crecimiento de PRAETORIUM, en particular su consumo de memoria y almacenamiento, debe validarse con volúmenes de telemetría representativos.
+El sistema operativo base aprobado para CASTRUM es Ubuntu Server LTS. Los datos y respaldos deberán contar con capacidad independiente del espacio temporal de contenedores. El dimensionamiento final dependerá del volumen de eventos, la retención acordada y el número de clientes.
 
-Para los perfiles recomendado y MSSP se contempla almacenamiento de respaldo independiente del almacenamiento operativo. La cantidad de hosts y la distribución de servicios no quedan fijadas por estos perfiles: CASTRUM puede utilizar una o varias unidades de cómputo según los resultados de validación.
+Los perfiles no implican que todos los componentes deban residir en un único host. La fundación admite una o varias instancias de cómputo; la distribución se definirá después de validar dependencias, rendimiento, disponibilidad y costo.
 
 ## 4. Topología Física
 
-### Host principal
+CASTRUM comprende el plano de cómputo que ejecuta los servicios contenedorizados, sus redes lógicas y sus volúmenes persistentes. Conceptualmente se distinguen:
 
-El host principal es la unidad de cómputo de CASTRUM basada en Ubuntu Server LTS. Aloja el motor Docker y los servicios de la plataforma que se asignen a esa unidad. La plataforma puede comenzar concentrada en una unidad de cómputo o distribuirse en varias; el número definitivo no está establecido.
-
-La distribución física debe respetar la función y el perfil de carga de cada componente:
-
-- **CASTRUM:** sistema operativo, Docker, Traefik y Step-CA.
-- **PRAETORIUM:** Wazuh, OpenSearch y OpenSearch Dashboards. OpenSearch requiere especial atención a memoria, disco y retención.
-- **VIGILES:** Suricata y Zeek se ubican donde puedan observar el tráfico requerido. Su ubicación y el método de captura se determinarán según el entorno y los requisitos de visibilidad.
-- **TRIBUNUS:** TheHive y Cortex.
-- **LEGATUS:** Shuffle.
-- **CONSILIUM:** Ollama, los modelos Qwen y Llama, y LangGraph.
-- **CENTURIO:** reglas Sigma, mapeos ATT&CK y reglas de detección asociadas a las plataformas.
-- **SPECULATOR:** Wazuh Agent se instala en los endpoints monitoreados; no es un servicio que resida en el host principal de CASTRUM.
-- **IMPERIUM:** controles de gobierno, RBAC, auditoría y segregación multi-tenant aplican transversalmente; no se representa como un contenedor o producto independiente.
-
-ClickHouse está considerado para una evolución futura de PRAETORIUM y no forma parte de esta topología inicial.
-
-### Interacciones físicas y de servicio
-
-- Los endpoints envían telemetría de SPECULATOR a Wazuh en PRAETORIUM.
-- Los sensores VIGILES envían sus eventos a PRAETORIUM. La arquitectura no asume una ubicación de sensor ni un método de mirroring específico.
-- Los usuarios acceden a las interfaces publicadas mediante Traefik; las interfaces de administración y datos no deben exponerse directamente.
-- PRAETORIUM proporciona eventos y alertas a CENTURIO, TRIBUNUS y CONSILIUM según sus funciones.
-- LEGATUS orquesta integraciones con PRAETORIUM, TRIBUNUS y CONSILIUM, sujetándose a los controles de aprobación aplicables.
-- Step-CA emite certificados para los servicios internos que requieran TLS.
-- IMPERIUM establece controles transversales de acceso, auditoría y separación por cliente.
+- **Host o conjunto principal de cómputo:** ejecuta los componentes de la plataforma. El número de hosts no está fijado por las decisiones actuales.
+- **Punto de entrada:** Traefik recibe las conexiones publicadas y las dirige a los servicios internos autorizados.
+- **Servicios de seguridad y datos:** PRAETORIUM recibe telemetría de SPECULATOR y VIGILES; CENTURIO mantiene la lógica de detección que consume la telemetría.
+- **Servicios de operación:** TRIBUNUS y LEGATUS gestionan casos, análisis y automatización.
+- **Servicios de inteligencia:** CONSILIUM ejecuta Ollama y LangGraph con los modelos aprobados Qwen y Llama. Su consumo de CPU, RAM y, cuando aplique, aceleración de cómputo debe validarse con pruebas de carga.
+- **Servicios de soporte de CASTRUM:** Step-CA emite certificados para identidades internas; Docker Secrets entrega secretos a los servicios que los requieren.
+- **Almacenamiento persistente:** conserva índices, casos, configuración, material criptográfico y respaldos según su criticidad.
+- **Fuentes externas de telemetría:** los endpoints administrados por Wazuh Agent reportan a PRAETORIUM. Los sensores Suricata y Zeek requieren una fuente de tráfico visible; el mecanismo de captura o mirroring depende del entorno y sigue sujeto a validación.
 
 ```mermaid
 flowchart TB
-    subgraph Endpoints["Endpoints monitoreados"]
-        Endpoint["Activos Windows y Linux"]
-        Speculator["SPECULATOR<br/>Wazuh Agent"]
-        Endpoint --> Speculator
-    end
+    Operators["Analistas"]
+    Admins["Administradores autorizados"]
+    Endpoints["Endpoints con SPECULATOR<br/>Wazuh Agent"]
+    Traffic["Tráfico de red visible para los sensores"]
+    Persistent["Almacenamiento persistente<br/>y destino de respaldo separados"]
 
-    subgraph VigilesPlacement["Punto de observación de red<br/>ubicación por definir"]
-        Traffic["Tráfico visible"]
-        Suricata["VIGILES<br/>Suricata"]
-        Zeek["VIGILES<br/>Zeek"]
-        Traffic --> Suricata
-        Traffic --> Zeek
-    end
-
-    subgraph Castrum["CASTRUM<br/>Ubuntu Server LTS y Docker"]
+    subgraph CASTRUM["CASTRUM: plano principal de cómputo"]
         Proxy["Traefik"]
         CA["Step-CA"]
+        Secrets["Docker Secrets"]
+        Management["Acceso administrativo restringido"]
 
-        subgraph SecurityPlatform["Servicios de SPQR-INTELL"]
-            Wazuh["PRAETORIUM<br/>Wazuh"]
-            OpenSearch["PRAETORIUM<br/>OpenSearch"]
-            Dashboards["PRAETORIUM<br/>OpenSearch Dashboards"]
-            Centurio["CENTURIO<br/>Sigma, ATT&CK y reglas"]
-            Tribunus["TRIBUNUS<br/>TheHive y Cortex"]
-            Legatus["LEGATUS<br/>Shuffle"]
-            Consilium["CONSILIUM<br/>Ollama, modelos y LangGraph"]
+        subgraph SecurityServices["Servicios de seguridad"]
+            Sensors["VIGILES<br/>Suricata y Zeek"]
+            Data["PRAETORIUM<br/>Wazuh, OpenSearch,<br/>OpenSearch Dashboards"]
+            Detection["CENTURIO<br/>Sigma, ATT&CK y reglas"]
+            Cases["TRIBUNUS<br/>TheHive y Cortex"]
+            Automation["LEGATUS<br/>Shuffle"]
+            AI["CONSILIUM<br/>Ollama, Qwen, Llama,<br/>LangGraph"]
         end
+
     end
 
-    Users["Usuarios y administración"]
-    Imperium["IMPERIUM<br/>Gobierno transversal"]
-    Reports["Reporting<br/>SCRIBA"]
-
-    Speculator --> Wazuh
-    Wazuh --> OpenSearch
-    Suricata --> OpenSearch
-    Zeek --> OpenSearch
-    OpenSearch --> Dashboards
-    OpenSearch --> Centurio
-    Centurio --> Tribunus
-    Tribunus <--> Legatus
-    OpenSearch --> Consilium
-    Tribunus --> Consilium
-    Legatus --> Consilium
-    Consilium --> Reports
-    Users --> Proxy
-    Proxy --> Dashboards
-    Proxy --> Tribunus
-    Proxy --> Legatus
-    CA -. "certificados TLS" .-> Proxy
-    CA -. "certificados TLS" .-> SecurityPlatform
-    Imperium -. "controles" .-> SecurityPlatform
-    Imperium -. "controles" .-> Endpoints
+    Operators --> Proxy
+    Admins --> Management
+    Proxy --> Data
+    Proxy --> Cases
+    Proxy --> Automation
+    Endpoints --> Data
+    Traffic --> Sensors
+    Sensors --> Data
+    Data --> Detection
+    Detection --> Cases
+    Cases <--> Automation
+    Data <--> AI
+    Cases <--> AI
+    Automation <--> AI
+    CA --> Proxy
+    CA --> Data
+    CA --> Cases
+    CA --> Automation
+    Secrets --> Data
+    Secrets --> Cases
+    Secrets --> Automation
+    Secrets --> AI
+    Data --> Persistent
+    Cases --> Persistent
+    CA --> Persistent
 ```
 
-El diagrama es una vista de responsabilidades e interacciones; no fija la cantidad de hosts, la ubicación de VIGILES ni una implementación de red específica.
+El diagrama es lógico: no establece que cada capacidad corresponda a un contenedor, que todos los servicios compartan host ni que el tráfico de red llegue a VIGILES mediante un mecanismo ya seleccionado. ClickHouse no aparece como servicio desplegado porque está en evaluación avanzada y fuera del MVP inicial.
 
 ## 5. Topología Lógica
 
-El flujo de telemetría comienza en SPECULATOR y VIGILES como fuentes independientes que convergen en PRAETORIUM. A partir de ahí, la información alimenta detección, investigación, respuesta y asistencia de IA. Reporting es una salida de CONSILIUM mediante SCRIBA, no una capa de infraestructura separada.
+SPECULATOR y VIGILES son fuentes independientes de telemetría que convergen en PRAETORIUM. No existe una dependencia arquitectónica en la que VIGILES reciba o procese la telemetría de SPECULATOR.
 
-La secuencia solicitada SPECULATOR → VIGILES → PRAETORIUM no representa una dependencia directa entre SPECULATOR y VIGILES. Para mantener la arquitectura acordada, el diagrama muestra ambas capacidades en paralelo y conserva la secuencia operativa desde PRAETORIUM.
+Desde PRAETORIUM, las detecciones de CENTURIO alimentan la investigación y gestión de casos en TRIBUNUS. LEGATUS coordina workflows de respuesta sujetos a aprobación humana cuando la acción sea crítica. CONSILIUM asiste el análisis consultando el contexto autorizado de PRAETORIUM, TRIBUNUS y LEGATUS; SCRIBA produce los reportes. IMPERIUM gobierna las capacidades y sus controles de acceso, auditoría y separación por tenant.
 
 ```mermaid
 flowchart LR
-    Speculator["SPECULATOR<br/>Wazuh Agent"]
-    Vigiles["VIGILES<br/>Suricata y Zeek"]
-    Praetorium["PRAETORIUM<br/>Wazuh, OpenSearch y Dashboards"]
-    Centurio["CENTURIO<br/>Sigma, ATT&CK y reglas"]
-    Tribunus["TRIBUNUS<br/>TheHive y Cortex"]
-    Legatus["LEGATUS<br/>Shuffle"]
-    Consilium["CONSILIUM<br/>Ollama, Qwen, Llama y LangGraph"]
-    Scriba["Reporting<br/>SCRIBA"]
-    Imperium["IMPERIUM<br/>Gobierno transversal"]
+    Spec["SPECULATOR<br/>Wazuh Agent"]
+    Vig["VIGILES<br/>Suricata y Zeek"]
+    Prae["PRAETORIUM<br/>Wazuh y OpenSearch"]
+    Cent["CENTURIO<br/>Sigma, ATT&CK y reglas"]
+    Trib["TRIBUNUS<br/>TheHive y Cortex"]
+    Leg["LEGATUS<br/>Shuffle"]
+    Cons["CONSILIUM<br/>Ollama y LangGraph"]
+    Scriba["SCRIBA<br/>Reporting"]
+    Imperium["IMPERIUM<br/>Gobierno y controles MSSP"]
 
-    Speculator --> Praetorium
-    Vigiles --> Praetorium
-    Praetorium --> Centurio
-    Centurio --> Tribunus
-    Tribunus --> Legatus
-    Praetorium --> Consilium
-    Tribunus --> Consilium
-    Legatus --> Consilium
-    Consilium --> Scriba
-    Imperium -. "gobierna y controla" .-> Praetorium
-    Imperium -.-> Centurio
-    Imperium -.-> Tribunus
-    Imperium -.-> Legatus
-    Imperium -.-> Consilium
+    Spec --> Prae
+    Vig --> Prae
+    Prae --> Cent
+    Cent --> Trib
+    Trib <--> Leg
+    Prae <--> Cons
+    Trib <--> Cons
+    Leg <--> Cons
+    Cons --> Scriba
+    Imperium -.-> Spec
+    Imperium -.-> Vig
+    Imperium -.-> Prae
+    Imperium -.-> Cent
+    Imperium -.-> Trib
+    Imperium -.-> Leg
+    Imperium -.-> Cons
 ```
 
-Las conexiones del diagrama expresan flujos funcionales. No establecen protocolos, interfaces ni automatizaciones específicas.
+La recuperación de conocimiento con RAG es un requisito arquitectónico de CONSILIUM. La base vectorial, el modelo de embeddings y la estrategia de persistencia siguen pendientes de decisión; esta topología no asigna esos elementos a un servicio concreto.
 
 ## 6. Estrategia de Redes
 
-CASTRUM conserva los dominios lógicos ya definidos para la plataforma. Los nombres indican responsabilidades y no configuran por sí mismos aislamiento, reglas de acceso ni exposición.
+Las redes separan responsabilidades y limitan la comunicación a los flujos requeridos. Se conservan los nombres conceptuales establecidos en los fundamentos de CASTRUM:
 
-| Red lógica | Propósito | Responsabilidades |
+| Red lógica | Propósito | Responsabilidades y límites |
 |---|---|---|
-| `soc-external` | Borde de acceso de usuarios y servicios autorizados. | Conducir el acceso publicado a través de Traefik. No implica que los servicios internos tengan exposición directa. |
-| `soc-management` | Administración de la plataforma. | Restringir el acceso de operadores a la gestión de hosts y servicios. |
-| `soc-apps` | Comunicación entre aplicaciones. | Conectar los servicios de PRAETORIUM, TRIBUNUS, LEGATUS y CONSILIUM únicamente para sus integraciones previstas. |
-| `soc-data` | Acceso a almacenamiento y servicios de datos. | Limitar el acceso a OpenSearch y otros componentes de persistencia a los servicios que lo requieran. |
+| `soc-external` | Entrada de usuarios y conexiones publicadas. | Conecta Traefik con los servicios que deban exponerse. Los servicios de datos no se publican directamente. |
+| `soc-management` | Administración de la plataforma. | Restringida a operadores autorizados y a las funciones de gestión del host y los servicios. No es una red de acceso para clientes. |
+| `soc-apps` | Comunicación entre servicios de aplicación. | Permite las integraciones necesarias entre PRAETORIUM, TRIBUNUS, LEGATUS y CONSILIUM. |
+| `soc-data` | Acceso a datos y almacenamiento. | Limita el acceso a OpenSearch y a los componentes que requieran persistencia o consultas de datos. |
 
-`soc-external` mantiene el nombre usado en los fundamentos de CASTRUM; cumple la función de borde que podría describirse como una red pública, pero no declara una red adicional `soc-public`. Tampoco se define `soc-ai` como red independiente en esta línea base: CONSILIUM se integra mediante los dominios de aplicación y datos existentes, con acceso limitado a sus necesidades. Cualquier segmentación adicional debe aprobarse y documentarse antes de considerarse parte de la topología.
-
-Las redes deben limitar las rutas entre dominios y evitar que el acceso a una interfaz de usuario implique acceso a los datos subyacentes. La segmentación cloud y Docker se diseñará de forma coherente, sin asumir que una red lógica sustituye controles de identidad o autorización.
+La separación lógica no sustituye controles de identidad, autenticación ni autorización. Las reglas de exposición y los flujos permitidos deberán definirse durante el diseño detallado. Los nombres `soc-public` y `soc-ai` no se adoptan aquí porque los documentos base ya definen `soc-external` y `soc-apps`; CONSILIUM utiliza las redes existentes según sus dependencias.
 
 ## 7. Estrategia de Nombres
 
-Los nombres deben ser consistentes, legibles, estables y basados en la nomenclatura oficial. Se usarán minúsculas, guiones y nombres funcionales; el nombre de una herramienta no sustituye la identidad SPQR de su capacidad.
+Los nombres deben ser consistentes, descriptivos y estables, y reflejar la capa y función sin codificar datos sensibles.
 
-| Elemento | Convención conceptual | Ejemplo |
-|---|---|---|
-| Contenedores | `<capa>-<servicio>` | `praetorium-wazuh`, `vigiles-suricata`, `consilium-ollama` |
-| Volúmenes | `soc-<capa>-<servicio>-<tipo>` | `soc-praetorium-opensearch-data`, `soc-tribunus-thehive-data` |
-| Redes | Conservar los dominios aprobados en CASTRUM. | `soc-apps`, `soc-data` |
-| Certificados | Identificar capacidad y servicio; el nombre debe corresponder al nombre interno realmente utilizado. | `praetorium-opensearch-tls` |
-| DNS interno | Usar alias descriptivos por servicio y mantenerlos dentro del espacio privado de nombres definido durante el despliegue. | Alias interno de OpenSearch o TheHive, sin fijar un sufijo de dominio. |
+- **Contenedores y servicios:** identificar la capacidad SPQR-INTELL y el componente técnico, por ejemplo, PRAETORIUM junto con OpenSearch. No usar el nombre de una herramienta como sustituto de la capa.
+- **Volúmenes:** distinguir capa, componente y tipo de dato persistido; separar datos operativos de configuración y respaldos.
+- **Redes:** utilizar los nombres conceptuales establecidos para CASTRUM: `soc-external`, `soc-management`, `soc-apps` y `soc-data`.
+- **Certificados:** identificar servicio y propósito con una identidad interna estable. No incluir secretos ni datos de clientes en nombres o atributos innecesarios.
+- **DNS interno:** usar nombres de servicio estables y un espacio de nombres privado definido por la organización. No registrar nombres internos en DNS público ni asumir un dominio público específico.
+- **Multi-tenancy:** mantener los nombres de las capas globales. La separación por tenant se aplica a identidades, permisos, datos y procesos; no se crean capas con sufijos de cliente.
 
-Los nombres deben evitar datos de clientes, secretos, direcciones personales o nombres de dominio públicos no aprobados. Los identificadores de cliente pertenecen a los mecanismos de tenant y autorización, no a una modificación de los nombres globales de las capas.
+La convención exacta de nombres de recursos se concretará en el diseño de despliegue, manteniendo estas reglas.
 
 ## 8. Persistencia
 
-La persistencia debe distinguir los datos necesarios para recuperar el servicio de los que pueden regenerarse o perderse sin afectar la operación de largo plazo.
+La persistencia debe sobrevivir a la sustitución o recreación de un contenedor. Los volúmenes críticos requieren respaldo y restauración probados.
 
 ### Crítico
 
-Requiere respaldo prioritario y controles estrictos de acceso:
+La pérdida de estos datos afecta directamente la operación o la capacidad de recuperación:
 
-- Índices, alertas e información histórica de PRAETORIUM.
-- Estado, datos operativos y configuración persistente de Wazuh.
-- Casos, evidencias y datos de investigación de TRIBUNUS.
-- Estado y material de autoridad certificadora de Step-CA, en especial su clave privada.
-- Configuración necesaria para reconstruir CASTRUM y los servicios de plataforma.
+- **PRAETORIUM:** índices, alertas y datos de seguridad retenidos en OpenSearch; datos y estado operativo de Wazuh que no puedan reconstruirse sin pérdida.
+- **TRIBUNUS:** casos, evidencias, comentarios y metadatos de TheHive.
+- **CASTRUM / Step-CA:** base de datos de la autoridad certificadora y material criptográfico privado, protegidos con acceso restringido.
+- **Configuración operativa:** ajustes de servicios y reglas necesarios para reconstruir el comportamiento aprobado de la plataforma.
 
 ### Importante
 
-Debe respaldarse para reducir el tiempo de reconstrucción y conservar la operación:
+Su pérdida es recuperable, pero requiere esfuerzo o retrasa la operación:
 
-- Workflows y estado persistente de LEGATUS.
-- Configuración y datos persistentes de Cortex.
-- Reglas y contenido mantenido por CENTURIO.
-- Material administrado de Suricata y Zeek, incluidas sus reglas.
-- Configuración y material operativo de CONSILIUM que no sea regenerable.
+- Reglas y detecciones de CENTURIO, mapas ATT&CK y workflows de LEGATUS versionados en el repositorio correspondiente.
+- Modelos aprobados de CONSILIUM y datos necesarios para su operación, considerando el costo y el tiempo de volver a obtenerlos.
+- Configuración de Traefik, identidades de servicio internas, certificados emitidos y registros operativos necesarios para auditar el servicio.
+- Datos de observabilidad y registros de auditoría dentro de su periodo de retención.
 
 ### Temporal
 
-Puede tener retención limitada siempre que su pérdida no elimine la única copia de datos críticos:
+Puede regenerarse o descartarse conforme a las políticas operativas:
 
-- Archivos temporales de ejecución.
-- Cachés y datos transitorios de procesamiento.
-- Logs de corta duración que ya hayan sido enviados al almacenamiento de retención definido.
+- Archivos temporales, cachés y resultados intermedios de análisis.
+- Datos transitorios de procesamiento y colas que no constituyan la única copia de un evento.
+- Logs de ejecución de contenedores fuera del periodo de retención definido.
 
-Los datos persistentes deben vivir en almacenamiento durable, separado de la vida útil del contenedor. La ubicación, tecnología y dimensionamiento concreto del almacenamiento quedan fuera del alcance de este documento.
+Los datos temporales no deben utilizarse como única ubicación de evidencias, casos, secretos ni índices que deban conservarse.
 
 ## 9. Reverse Proxy
 
-Traefik es el punto de entrada para las interfaces que deban exponerse a usuarios autorizados. Centraliza el encaminamiento hacia los servicios publicados y la terminación TLS que se defina para esos accesos.
+Traefik es el punto de entrada para los servicios publicados de SPQR-INTELL. Sus responsabilidades conceptuales son:
 
-El proxy no reemplaza la autenticación, el RBAC ni la segmentación de red. Las interfaces administrativas y de datos deben permanecer restringidas; OpenSearch no debe exponerse directamente como interfaz pública. Las rutas publicadas y los servicios autorizados se determinarán en el diseño de implementación.
+- Recibir conexiones externas autorizadas y dirigirlas al servicio correspondiente.
+- Terminar TLS para las rutas que se publiquen.
+- Evitar que OpenSearch, Wazuh Manager, bases de datos y servicios internos queden expuestos directamente.
+- Mantener una separación clara entre acceso de usuario y administración de la plataforma.
+
+La exposición de cada servicio deberá aprobarse según su función y su audiencia. No se definen aquí rutas, puertos ni reglas concretas.
 
 ## 10. PKI y TLS
 
-Step-CA proporciona la autoridad certificadora interna de CASTRUM para emitir certificados de servicios y habilitar comunicaciones protegidas dentro de la plataforma.
+Step-CA proporciona la autoridad certificadora interna de CASTRUM. TLS protege las comunicaciones entre usuarios, el punto de entrada y los servicios internos que lo requieran.
 
-- **Emisión:** los servicios que requieran TLS reciben certificados internos asociados a sus nombres de servicio aprobados.
-- **Consumo:** Traefik y los servicios de SPQR-INTELL validan y utilizan los certificados que les correspondan. Los clientes autorizados deben confiar en la autoridad interna según el diseño de cada entorno.
-- **Renovación:** los certificados deben renovarse antes de su vencimiento y el ciclo debe permitir actualizar los servicios consumidores sin interrupciones no planificadas.
+- **Emisión:** los servicios presentan una identidad y reciben certificados internos conforme a la política de CASTRUM.
+- **Consumo:** Traefik y los servicios autorizados utilizan certificados para validar su identidad y proteger sus comunicaciones. La emisión para Wazuh Agent o los sensores no se presume en esta topología; dependerá de la integración aprobada para cada componente.
+- **Renovación:** los certificados deben renovarse antes de vencer y los servicios afectados deben poder adoptar el certificado renovado sin dejar conexiones desprotegidas.
 
-La clave privada de Step-CA y su estado son activos críticos. Deben protegerse mediante controles de acceso, respaldo seguro y recuperación validada. Los detalles de emisión, confianza y renovación se definirán en documentación de implementación, no aquí.
+La clave privada de la autoridad certificadora es un activo crítico: su acceso se restringe y su respaldo debe protegerse de manera independiente. Los nombres DNS internos de los certificados deben coincidir con las identidades de servicio aprobadas.
 
 ## 11. Gestión de Secretos
 
-La estrategia inicial utiliza Docker Secrets para suministrar credenciales y material sensible a los servicios que lo requieran. Los secretos no deben almacenarse en Git ni incluirse en nombres, diagramas o registros operativos.
+Docker Secrets es el mecanismo aprobado para entregar secretos a los servicios de CASTRUM sin incorporarlos al repositorio ni dejarlos en imágenes de contenedor.
 
-HashiCorp Vault se mantiene como evolución futura para necesidades avanzadas de operación MSSP y producción. No forma parte de la topología inicial ni se considera desplegado o aprobado para sustituir la estrategia actual.
-
-La gestión de secretos debe contemplar mínimo privilegio, separación por servicio, rotación y revocación. La distribución y configuración concreta están fuera del alcance de este documento.
+- Las credenciales, tokens, claves privadas y claves de API deben limitarse al servicio que las necesita.
+- Los secretos deben contar con un responsable, un ciclo de rotación y un tratamiento definido para respaldo y recuperación.
+- No se deben incluir secretos en logs, nombres de recursos, documentación pública ni imágenes.
+- HashiCorp Vault permanece como evolución futura para necesidades avanzadas de gestión y rotación; no forma parte del despliegue actual.
 
 ## 12. DNS Interno
 
-Los servicios deben comunicarse usando nombres internos estables en vez de depender de direcciones efímeras de contenedores o exponer direcciones de datos a los usuarios.
+Los servicios deben tener identidades internas estables para que sus integraciones no dependan de direcciones efímeras de contenedor.
 
-- Los alias internos deben corresponder a la capacidad y al servicio.
-- La resolución debe limitarse a los dominios de red que necesiten conocer cada servicio.
-- Los nombres y certificados TLS deben mantenerse alineados.
-- El acceso externo debe pasar por Traefik y utilizar únicamente nombres aprobados para el entorno.
-- No se define un dominio público ni un sufijo DNS interno en esta especificación.
-
-La tecnología y la administración concreta del DNS no están seleccionadas aquí.
+- La resolución de nombres internos pertenece a un espacio privado controlado por la organización.
+- Los servicios publicados utilizan nombres resueltos mediante la infraestructura DNS autorizada y acceden por Traefik.
+- Las comunicaciones internas utilizan identidades de servicio coherentes con sus certificados.
+- No se especifica ni se inventa un dominio público; el espacio de nombres y sus registros se definirán en el diseño detallado.
+- Los nombres y registros no deben revelar secretos ni permitir eludir controles de acceso.
 
 ## 13. Observabilidad de Plataforma
 
-La observabilidad debe permitir conocer la salud de CASTRUM, el comportamiento de sus servicios y la integridad del flujo de telemetría, sin introducir herramientas no aprobadas.
+La observabilidad permite detectar degradación de CASTRUM y confirmar la continuidad de las capacidades de SPQR-INTELL, sin introducir una plataforma de monitoreo adicional.
 
 ### Medir
 
-- CPU, memoria, disco y consumo de red de los hosts.
-- Uso y crecimiento del almacenamiento persistente.
-- Disponibilidad y reinicios de contenedores y servicios.
-- Eventos recibidos, alertas generadas, índices y latencia de procesamiento de PRAETORIUM.
-- Actividad y estado operativo de sensores VIGILES.
-- Disponibilidad de TheHive, Cortex, Shuffle y los servicios de CONSILIUM.
-- Vencimiento de certificados y estado de respaldos.
+- Uso y tendencias de CPU, memoria, almacenamiento y red.
+- Capacidad libre, crecimiento de índices y consumo de persistencia.
+- Tasas de ingesta, eventos y alertas; retrasos de indexación y latencia de consultas.
+- Disponibilidad y tiempos de respuesta de los servicios esenciales.
+- Ejecución y resultado de respaldos, y resultados de pruebas de restauración.
 
 ### Monitorear
 
-- Saturación de recursos y espacio disponible.
-- Interrupciones de ingesta o retrasos visibles en la disponibilidad de eventos.
-- Fallas de servicios e integraciones entre capas.
-- Accesos administrativos y eventos relevantes de seguridad.
-- Fallos o errores repetidos en automatizaciones.
+- Estado de Ubuntu Server y de los servicios contenedorizados.
+- Estado de Wazuh, OpenSearch, OpenSearch Dashboards, TheHive, Cortex, Shuffle y CONSILIUM.
+- Continuidad de telemetría de SPECULATOR y visibilidad de tráfico para VIGILES.
+- Expiración de certificados y fallas de emisión o renovación.
+- Errores de integración, autenticación, almacenamiento y saturación de recursos.
 
 ### Registrar
 
-- Logs de servicios y contenedores.
-- Logs del sistema operativo y auditoría de la plataforma.
-- Cambios administrativos, accesos relevantes y resultados de automatizaciones.
-- Evidencia necesaria para diagnosticar fallas y reconstruir eventos operativos.
+- Logs de servicios y del sistema, eventos de auditoría y cambios administrativos.
+- Inicio, resultado y error de workflows de LEGATUS, con usuario, evidencias y tenant cuando aplique.
+- Consultas críticas, accesos a datos y exportaciones que deban auditarse.
+- Eventos de emisión y renovación de certificados, y operaciones de respaldo y recuperación.
 
-La retención de logs internos de CASTRUM debe ser coherente con la política de retención de la plataforma y con la protección de datos sensibles.
+Los registros deben protegerse contra acceso no autorizado y conservarse según la retención aplicable.
 
 ## 14. Estrategia de Backups
 
-Los respaldos deben cubrir tanto la reconstrucción de CASTRUM como los datos de negocio y seguridad que no puedan regenerarse. Se conservarán en almacenamiento independiente del host principal.
+Los respaldos deben mantenerse separados del host y del volumen primario, protegidos contra acceso no autorizado y sujetos a pruebas periódicas.
 
-| Elemento | Frecuencia conceptual | Criticidad |
+| Datos a respaldar | Frecuencia conceptual | Criticidad |
 |---|---|---|
-| Definiciones de despliegue y documentación operativa | Diaria y después de cambios relevantes | Alta |
-| Datos persistentes de PRAETORIUM y casos de TRIBUNUS | Semanal como mínimo; ajustar según el volumen y el RPO requerido | Crítica |
-| Estado y material de Step-CA y demás secretos recuperables | Respaldos protegidos y coordinados con cambios de PKI | Crítica |
-| Revisión de recuperabilidad | Prueba mensual de restauración | Crítica |
+| Configuración de servicios, redes, reglas, automatizaciones y parámetros operativos necesarios para reconstruir CASTRUM. | Diaria y después de cambios relevantes. | Crítica |
+| Datos persistentes de PRAETORIUM, incluidos snapshots de OpenSearch y los datos operativos de Wazuh requeridos. | Respaldo completo semanal y un punto de recuperación recuperable al menos cada 24 horas. Usar copias incrementales solo si el mecanismo disponible las soporta y se valida su restauración; de lo contrario, realizar copias completas diarias. | Crítica |
+| Casos y evidencias de TRIBUNUS. | Respaldo completo semanal y un punto de recuperación recuperable al menos cada 24 horas. Usar copias incrementales solo si el mecanismo disponible las soporta y se valida su restauración; de lo contrario, realizar copias completas diarias. | Crítica |
+| Base de datos y material de recuperación de Step-CA. | Diaria y después de cambios relevantes, con un punto de recuperación no mayor a 24 horas. | Crítica |
+| Configuraciones y documentación operativa versionadas. | Continuamente mediante control de versiones; copia de respaldo periódica. | Importante |
+| Datos temporales, cachés y logs regenerables. | Según necesidad y política de retención; no son prioridad de recuperación. | Temporal |
 
-La frecuencia de respaldo de datos debe revisarse contra el objetivo de punto de recuperación de 24 horas. Los respaldos deben proteger la confidencialidad, integridad y separación por cliente; los detalles del procedimiento no forman parte de esta especificación.
+Los objetivos de referencia definidos para CASTRUM son **RPO máximo de 24 horas** y **RTO de 4 horas**. Para cumplirlos, los datos críticos deben contar con un punto de recuperación recuperable al menos cada 24 horas. El respaldo completo semanal se conserva como copia de referencia y se complementa con copias incrementales diarias únicamente cuando el mecanismo disponible las soporte y su restauración se haya validado; de lo contrario, se requieren copias completas diarias. Las pruebas de restauración deben realizarse al menos mensualmente y verificar ambos objetivos.
 
 ## 15. Disaster Recovery
 
-Los objetivos de referencia definidos para CASTRUM son un RPO de 24 horas y un RTO de 4 horas. Deben validarse mediante pruebas de recuperación.
+La recuperación se basa en recrear servicios y restablecer sus datos persistentes desde copias protegidas. Los objetivos de referencia son RPO máximo de 24 horas y RTO de 4 horas; no se consideran garantizados hasta validarlos mediante ejercicios.
 
 ### Pérdida de contenedor
 
-Recrear el servicio desde la definición y la imagen aprobadas, y validar sus dependencias, certificados y conectividad. Los datos persistentes deben sobrevivir a la pérdida del contenedor.
+Recrear el servicio desde la versión y configuración aprobadas, volver a asociarlo con sus redes y volúmenes persistentes y comprobar sus integraciones. Los datos persistentes no deben depender del ciclo de vida del contenedor.
 
 ### Pérdida de volumen
 
-Restaurar el almacenamiento desde el respaldo correspondiente y validar consistencia, permisos, integridad de datos e interacción con el servicio consumidor. La pérdida de cambios posteriores al último respaldo debe evaluarse contra el RPO.
+Restaurar el conjunto afectado desde su respaldo más reciente. Validar integridad y permisos, iniciar el servicio dependiente y comprobar la disponibilidad de los datos antes de reanudar la operación normal.
 
 ### Pérdida de host
 
-Provisionar una nueva unidad de cómputo CASTRUM, reconstruir la plataforma desde sus definiciones resguardadas, recuperar los datos críticos y restablecer certificados y secretos de forma controlada. Validar primero PRAETORIUM y el acceso a los datos; después, las integraciones con las demás capas.
+Provisionar capacidad de cómputo sustituta con el sistema operativo base aprobado, restablecer la configuración de CASTRUM y recuperar los volúmenes y datos según su criticidad. Restaurar primero la autoridad de certificados y los servicios de datos requeridos para habilitar, de forma controlada, las integraciones de seguridad y operación.
 
-La continuidad de VIGILES también depende de restablecer la visibilidad de red. La fuente de tráfico y el método de captura deberán verificarse en el entorno específico, ya que no están fijados en la arquitectura actual.
+La recuperación debe verificar acceso, segmentación, certificados, integridad de datos e ingesta antes de declarar los servicios disponibles.
 
 ## 16. Riesgos
 
-- **Agotamiento de recursos:** PRAETORIUM y CONSILIUM pueden competir por CPU, memoria y almacenamiento. Los perfiles son referencias que requieren pruebas con cargas representativas.
-- **Punto único de falla:** concentrar servicios en un solo host simplifica la operación inicial, pero amplía el impacto de una falla de host. La distribución final no está decidida.
-- **Persistencia insuficiente:** volúmenes sin respaldo o dimensionamiento adecuado pueden causar pérdida de telemetría, casos o evidencias.
-- **Visibilidad incompleta de red:** VIGILES depende de que los sensores estén ubicados donde puedan observar el tráfico y de que la captura se diseñe para ese entorno.
-- **Exposición de interfaces:** publicar servicios de datos o administración fuera del acceso previsto aumenta el riesgo de acceso no autorizado.
-- **Compromiso de la PKI:** pérdida o exposición de la clave de Step-CA puede afectar la confianza de los servicios y la renovación de certificados.
-- **Segregación MSSP insuficiente:** una separación solo nominal de redes o almacenamiento no garantiza aislamiento de datos, casos, secretos ni accesos entre clientes.
-- **Desfase entre estado documental y despliegue:** la aprobación de una tecnología no demuestra que esté instalada, endurecida o validada operacionalmente.
+- **Dimensionamiento insuficiente:** OpenSearch, retención histórica, telemetría de red y modelos de CONSILIUM pueden competir por recursos. Mitigación: pruebas de carga y seguimiento de capacidad.
+- **Punto único de falla:** el diseño vigente no establece alta disponibilidad ni distribución de servicios entre varios hosts. Mitigación: documentar el impacto y decidir resiliencia con base en los requisitos del servicio.
+- **Visibilidad de VIGILES:** Suricata y Zeek solo detectan tráfico que puedan observar; el mecanismo de captura depende del entorno. Mitigación: validar fuentes y cobertura antes de aceptar la capacidad de red.
+- **Pérdida o corrupción de datos:** índices, casos y evidencias son críticos. Mitigación: respaldos separados, retención definida y pruebas de restauración.
+- **Exposición de servicios internos:** una segmentación deficiente puede exponer datos o interfaces administrativas. Mitigación: publicar solo servicios aprobados mediante Traefik y restringir la administración.
+- **Compromiso de secretos o PKI:** la exposición de credenciales o de la clave de Step-CA puede afectar toda la plataforma. Mitigación: mínimo privilegio, protección de respaldos y rotación controlada.
+- **Aislamiento multi-tenant insuficiente:** un error de acceso o filtrado puede exponer datos entre clientes. Mitigación: validar la separación en identidad, datos, casos, automatizaciones y consultas.
+- **RAG todavía sin implementación tecnológica seleccionada:** la base vectorial y los embeddings siguen pendientes. Mitigación: no asumir su presencia en CASTRUM hasta cerrar las decisiones correspondientes.
 
 ## 17. Criterios de Aceptación
 
-- [ ] La capacidad de CASTRUM se dimensiona con uno de los perfiles de referencia y se valida con pruebas de carga.
-- [ ] Se documenta si el despliegue inicial utiliza una o varias unidades de cómputo, sin asumir alta disponibilidad no diseñada.
-- [ ] Los componentes están asociados a su capacidad SPQR-INTELL y a una responsabilidad física o de servicio.
-- [ ] SPECULATOR y VIGILES se representan como fuentes independientes de telemetría hacia PRAETORIUM.
-- [ ] La ubicación y el método de captura de VIGILES se determinan antes de validar detección de red.
-- [ ] Las redes lógicas conservan los nombres de CASTRUM y sus responsabilidades están documentadas.
-- [ ] Las interfaces publicadas se centralizan mediante Traefik; las interfaces de datos y administración permanecen restringidas.
-- [ ] La emisión, el consumo y la renovación de certificados internos están definidos para la implementación.
-- [ ] La clave y el estado de Step-CA cuentan con protección y respaldo recuperable.
-- [ ] Los datos críticos, importantes y temporales están identificados y asociados a una estrategia de persistencia.
-- [ ] La frecuencia de respaldo es compatible con los objetivos RPO y RTO de referencia.
-- [ ] Se valida la recuperación ante pérdida de contenedor, volumen y host.
-- [ ] Se registran métricas de capacidad, salud, telemetría, auditoría y respaldos.
-- [ ] Los controles de IMPERIUM cubren accesos, auditoría y separación multi-tenant.
-- [ ] La especificación no introduce herramientas ni decisiones de infraestructura no aprobadas.
+CASTRUM podrá considerarse especificado para pasar al diseño detallado cuando:
+
+- [ ] Se documenten los perfiles mínimo, recomendado y MSSP con capacidad de CPU, RAM, disco y red.
+- [ ] Se defina la ubicación conceptual de cada capa y se mantenga explícita la distinción entre topología lógica y distribución de hosts.
+- [ ] SPECULATOR y VIGILES aparezcan como fuentes independientes que convergen en PRAETORIUM.
+- [ ] Se identifiquen los servicios expuestos y se establezca Traefik como punto de entrada aprobado.
+- [ ] Se documenten las redes `soc-external`, `soc-management`, `soc-apps` y `soc-data`, con sus responsabilidades.
+- [ ] Se clasifiquen datos críticos, importantes y temporales, y se identifiquen los componentes que los generan.
+- [ ] Se establezcan criterios para Step-CA, consumo de certificados y renovación.
+- [ ] Se documente Docker Secrets como mecanismo actual y Vault como evolución futura.
+- [ ] Se defina un espacio privado de DNS sin inventar un dominio público.
+- [ ] Se identifiquen las métricas, eventos y registros necesarios para observar CASTRUM.
+- [ ] Se definan respaldos completos semanales y puntos de recuperación diarios para los datos críticos, con un intervalo máximo de 24 horas.
+- [ ] Se documenten los escenarios de recuperación para contenedor, volumen y host.
+- [ ] Se validen mediante pruebas mensuales un RPO máximo de 24 horas y un RTO de 4 horas.
+- [ ] Se revisen riesgos de capacidad, visibilidad de red, persistencia, exposición, secretos y aislamiento MSSP.
+- [ ] Se mantenga ClickHouse fuera del MVP inicial y no se asuma una implementación de RAG cuya tecnología sigue pendiente.

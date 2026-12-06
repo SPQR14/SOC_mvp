@@ -547,7 +547,7 @@ Incluye:
 
 ## Backup Semanal
 
-Datos.
+Respaldo completo de referencia para los datos críticos.
 
 Incluye:
 
@@ -557,9 +557,19 @@ Incluye:
 
 ---
 
+## Puntos de Recuperación Diarios
+
+Mantener un punto de recuperación recuperable de los datos críticos al menos cada 24 horas, además del respaldo completo semanal.
+
+- Usar copias incrementales solo cuando el mecanismo disponible las soporte y se valide su restauración.
+- Si no se soportan incrementales, realizar copias completas con frecuencia diaria.
+- Proteger las copias fuera del almacenamiento primario.
+
+---
+
 ## Backup Mensual
 
-Prueba de restauración.
+Prueba de restauración de los respaldos. Validar que los puntos de recuperación permitan cumplir el RPO de 24 horas y que la recuperación se complete dentro del RTO de 4 horas.
 
 ---
 
@@ -569,7 +579,7 @@ Prueba de restauración.
 
 ```text
 
-24 horas
+Máximo 24 horas
 
 ```
 

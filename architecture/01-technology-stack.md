@@ -391,6 +391,8 @@ Se considera una evolución futura de PRAETORIUM y un componente estratégico pa
 
 VIGILES corresponde a la capa de detección de red.
 
+La ruta de transporte de los logs de Suricata y Zeek hacia PRAETORIUM sigue pendiente de diseño y validación. Filebeat y Metricbeat aparecen como componentes propuestos en el blueprint de VIGILES, pero no están aprobados en este stack. Vector se mantiene como candidato para evaluación futura; no se asume como parte de la implementación actual ni como sustituto ya seleccionado.
+
 ### Suricata
 
 Estado:
@@ -845,6 +847,34 @@ Estado:
 Evaluación Futura
 ```
 
+### Vector
+
+Pipeline de telemetría para recolectar, transformar, normalizar, filtrar y enrutar eventos, con posible aplicación inicial a los logs de Suricata y Zeek.
+
+Estado:
+
+```text
+Evaluación Futura
+```
+
+#### Recomendación de Evaluación
+
+Evaluarlo si las pruebas muestran que se necesita unificar el procesamiento de fuentes heterogéneas o enrutar eventos a más de un destino. Compararlo con la ruta de ingesta aprobada y con los colectores propuestos para VIGILES; no incorporarlo junto con otros colectores sin una necesidad medida. Validar compatibilidad de formatos, confiabilidad de entrega, consumo de recursos y mantenimiento. Su evaluación no define por sí sola la ruta de ingesta de Wazuh.
+
+### Redpanda
+
+Bus de eventos compatible con la API de Kafka que puede desacoplar productores y consumidores, amortiguar picos de ingesta, conservar eventos para reprocesamiento y distribuirlos a varios destinos, como OpenSearch y una posible evolución analítica futura.
+
+Estado:
+
+```text
+Evaluación Futura
+```
+
+#### Recomendación de Evaluación
+
+Evaluarlo únicamente si las mediciones justifican buffering durable, replay de eventos o consumidores independientes. El promedio estimado de 50 GB diarios no basta por sí solo para justificarlo; deben medirse picos, latencia, pérdida tolerable y necesidades de recuperación. Su adopción añadiría operación de estado, almacenamiento, seguridad, monitoreo, respaldos, alta disponibilidad y costo. No sustituye a Wazuh ni determina automáticamente cómo integrarlo con PRAETORIUM.
+
 ---
 
 ## 19. Dependencias y Versiones
@@ -896,7 +926,9 @@ Producción
 | CENTURIO | Sigma | Última estable | ✅ |
 | CENTURIO | MITRE ATT&CK | Última Enterprise Matrix | ✅ |
 | CENTURIO | YARA | Última estable | Evaluación futura |
-| CASTRUM | Terraform | 1.x | Evaluación futura |
+| CASTRUM | Terraform | 1.x | Aprobado |
+| VIGILES / PRAETORIUM | Vector | Por evaluar | Evaluación futura |
+| PRAETORIUM | Redpanda | Por evaluar | Evaluación futura |
 
 ---
 

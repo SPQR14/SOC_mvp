@@ -18,11 +18,12 @@ Consulta la fuente correspondiente antes de proponer o realizar cambios:
 |---|---|
 | Tecnologías, estado, versiones y roadmap | [Technology Stack](../architecture/01-technology-stack.md) |
 | Nombres oficiales, responsabilidades y convenciones | [Platform Nomenclature](../architecture/10-platform-nomenclature.md) |
-| Siglas y términos del proyecto | [Glosario SPQR-INTELL](glosario.md) |
-| Comparación de modelos fundacionales | [Evaluación de modelos de IA](evaluacion-modelos-ia.md) |
+| Siglas y términos del proyecto | [Glosario SPQR-INTELL](glossary.md) |
+| Comparación de modelos fundacionales | [Evaluación de modelos de IA](evaluations/foundation-models.md) |
+| Comparación de proveedores cloud y cumplimiento | [Evaluación AWS vs GCP](evaluations/cloud-provider-comparison-and-lfpdppp.md) |
 | Visión, objetivos, capacidades y contexto de producto | [Blueprint](../blueprint/) |
 | Decisiones arquitectónicas aprobadas o pendientes | [ADRs](../architecture/adr/README.md) |
-| Topología conceptual de CASTRUM | [Platform Topology](../docker/01-platform-topology.md) |
+| Topología conceptual de CASTRUM | [Topología de plataforma](../infrastructure/01-platform-topology.md) |
 
 Si hay diferencias entre un resumen y un ADR, verifica el estado del ADR y si existe una decisión posterior que lo sustituye. [ADR-016](../architecture/adr/ADR-016-cloud-first-strategy.md) establece Cloud First y reemplaza la estrategia histórica Local First de [ADR-001-SUP](../architecture/adr/ADR-001-SUP-local-first-strategy.md). [ADR-018](../architecture/adr/ADR-018-consilium-foundation-model-api.md) sustituye la estrategia de runtime local de [ADR-009-SUP](../architecture/adr/ADR-009-SUP-local-ai-with-ollama.md). Para nomenclatura, la fuente normativa es `architecture/10-platform-nomenclature.md`.
 
@@ -70,7 +71,7 @@ Investigation no es un agente separado: corresponde a EXPLORATOR. QA no es un ag
 ## Reglas para Asistentes de IA
 
 1. Revisa las fuentes de verdad relevantes antes de responder o editar.
-2. Consulta [el glosario](glosario.md) para interpretar siglas y términos del proyecto; conserva sus definiciones contextualizadas.
+2. Consulta [el glosario](glossary.md) para interpretar siglas y términos del proyecto; conserva sus definiciones contextualizadas.
 3. Usa la nomenclatura SPQR-INTELL como identidad funcional y nombra las herramientas como implementaciones.
 4. Distingue claramente entre aprobado, pendiente, futuro, propuesto y desplegado/validado.
 5. No conviertas una propuesta de blueprint en una decisión aprobada si no está respaldada por un ADR vigente.

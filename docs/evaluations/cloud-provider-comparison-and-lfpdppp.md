@@ -45,7 +45,7 @@ El núcleo de almacenamiento y búsqueda de logs de PRAETORIUM demanda altas can
 
 ### 2.4. Inferencia de CONSILIUM mediante API
 
-La decisión vigente es consumir un modelo fundacional mediante API; no se desplegará Ollama ni se dimensionará un nodo de GPU para inferencia local. El proveedor, endpoint y modelo permanecen pendientes según ADR-018. Gemini 4 es candidato preferente a evaluar si se selecciona GCP, no una selección aprobada. Los modelos y sus ventajas y desventajas se comparan en [Evaluación de modelos de IA](../docs/evaluacion-modelos-ia.md).
+La decisión vigente es consumir un modelo fundacional mediante API; no se desplegará Ollama ni se dimensionará un nodo de GPU para inferencia local. El proveedor, endpoint y modelo permanecen pendientes según ADR-018. Gemini 4 es candidato preferente a evaluar si se selecciona GCP, no una selección aprobada. Los modelos y sus ventajas y desventajas se comparan en [Evaluación de modelos de IA](foundation-models.md).
 
 Para AWS y GCP se deben comparar, después de elegir proveedor, las rutas de API disponibles para el modelo candidato, su disponibilidad regional, tratamiento de datos, límites, latencia, costo por uso y egreso. No se debe asumir que el procesamiento o almacenamiento de una API ocurre en la misma región que CASTRUM.
 

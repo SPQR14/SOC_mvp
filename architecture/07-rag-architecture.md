@@ -167,7 +167,7 @@ Alternativas:
 
 ## Modelo Fundacional
 
-El modelo fundacional se consumirá mediante API. El proveedor, endpoint y modelo no están seleccionados; los candidatos se comparan en [Evaluación de modelos de IA](../docs/evaluacion-modelos-ia.md). La decisión de modelo fundacional no selecciona el modelo de embeddings ni la base vectorial.
+El modelo fundacional se consumirá mediante API. El proveedor, endpoint y modelo no están seleccionados; los candidatos se comparan en [Evaluación de modelos de IA](../docs/evaluations/foundation-models.md). La decisión de modelo fundacional no selecciona el modelo de embeddings ni la base vectorial.
 
 ---
 

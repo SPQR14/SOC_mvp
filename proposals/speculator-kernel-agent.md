@@ -1,3 +1,5 @@
+> **Estado:** propuesta futura no aprobada; no forma parte del MVP. La implementación actual de SPECULATOR es Wazuh Agent.
+
 # SPECULATOR: Propuesta de Agente de Auditoría para Windows (Kernel-Mode EDR/Audit)
 
 > Esta es una propuesta para una posible implementación futura de un agente propio en kernel. La implementación actual de SPECULATOR para el MVP es Wazuh Agent; este documento no cambia ese estado ni aprueba el agente propio.

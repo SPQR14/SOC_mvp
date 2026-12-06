@@ -927,7 +927,7 @@ Después de seleccionar GCP como proveedor y antes de habilitar VIGILES en produ
 
 ### Modelos Fundacionales mediante API
 
-La estrategia de consumir un modelo por API está aprobada, pero ningún modelo ni proveedor está seleccionado. Las siguientes opciones son evaluaciones futuras, no componentes aprobados. Gemini 4 es candidato preferente para una prueba si GCP se selecciona; la evaluación completa está en [Evaluación de modelos de IA](../docs/evaluacion-modelos-ia.md).
+La estrategia de consumir un modelo por API está aprobada, pero ningún modelo ni proveedor está seleccionado. Las siguientes opciones son evaluaciones futuras, no componentes aprobados. Gemini 4 es candidato preferente para una prueba si GCP se selecciona; la evaluación completa está en [Evaluación de modelos de IA](../docs/evaluations/foundation-models.md).
 
 | Opción | Descripción | Beneficio potencial | Etapa ideal |
 |---|---|---|---|

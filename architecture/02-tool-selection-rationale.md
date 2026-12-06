@@ -202,7 +202,7 @@ La estrategia de consumir un modelo por API está aprobada por ADR-018. El prove
 
 ### Candidatos de evaluación
 
-La comparación de Gemini 4, Claude Sonnet 5.5, GPT-6.2 y Mistral Large 4, con ventajas y riesgos para SPQR-INTELL, está en [Evaluación de modelos de IA](../docs/evaluacion-modelos-ia.md). Ningún candidato se considera aprobado.
+La comparación de Gemini 4, Claude Sonnet 5.5, GPT-6.2 y Mistral Large 4, con ventajas y riesgos para SPQR-INTELL, está en [Evaluación de modelos de IA](../docs/evaluations/foundation-models.md). Ningún candidato se considera aprobado.
 
 ### Consideraciones de selección
 

@@ -8,7 +8,7 @@ Accepted
 
 CONSILIUM necesita modelos fundacionales para apoyar a OPTIO, EXPLORATOR, ARCHITECTUS, SCRIBA y TABULARIUS. Se decidió no implementar Ollama ni alojar localmente los modelos fundacionales. La estrategia será consumir un modelo mediante API.
 
-La selección del proveedor, la ruta de servicio y el modelo siguen pendientes. Gemini 4 es un candidato preferente para evaluación si se selecciona GCP, pero no está aprobado. Los demás candidatos y sus riesgos se comparan en [Evaluación de modelos de IA](../../docs/evaluacion-modelos-ia.md).
+La selección del proveedor, la ruta de servicio y el modelo siguen pendientes. Gemini 4 es un candidato preferente para evaluación si se selecciona GCP, pero no está aprobado. Los demás candidatos y sus riesgos se comparan en [Evaluación de modelos de IA](../../docs/evaluations/foundation-models.md).
 
 ## Decisión
 

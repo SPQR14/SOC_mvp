@@ -34,4 +34,4 @@ Descartada porque se decidió iniciar directamente en la nube.
 
 ### Elegir AWS o GCP en esta decisión
 
-No seleccionada. La evaluación comparativa se documenta en `03-local-vs-aws-vs-gcp.md`; el proveedor se decidirá cuando se comparen requisitos y validaciones.
+No seleccionada. La evaluación comparativa se documenta en `03-cloud-provider-selection-aws-gcp.md`; el proveedor se decidirá cuando se comparen requisitos y validaciones.

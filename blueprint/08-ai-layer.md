@@ -146,7 +146,7 @@ Las skills se definirán en la aplicación e incluirán propósito, instruccione
 - SCRIBA: reportes y explicaciones técnicas.
 - TABULARIUS: consulta de conocimiento mediante RAG, una vez resueltas las decisiones de almacenamiento vectorial y embeddings.
 
-Los modelos candidatos y sus ventajas y desventajas para SPQR-INTELL están en [Evaluación de modelos de IA](../docs/evaluacion-modelos-ia.md). Gemini 4 es candidato preferente a evaluar si se selecciona GCP; no está aprobado.
+Los modelos candidatos y sus ventajas y desventajas para SPQR-INTELL están en [Evaluación de modelos de IA](../docs/evaluations/foundation-models.md). Gemini 4 es candidato preferente a evaluar si se selecciona GCP; no está aprobado.
 
 --------------------------------------------------------------------------------
 

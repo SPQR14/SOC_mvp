@@ -437,7 +437,9 @@ HashiCorp Vault.
 
 ---
 
-# 12. Estructura Oficial del Repositorio
+# 12. Estructura Propuesta del Repositorio de Implementación
+
+> Esta es una propuesta para un repositorio de implementación futura; no describe la estructura actual de este repositorio documental. Las carpetas se crearán cuando existan artefactos reales.
 
 ```text
 
@@ -447,7 +449,7 @@ soc-platform/
 
 ├── diagrams/
 
-├── docker/
+├── infrastructure/
 
 ├── configs/
 

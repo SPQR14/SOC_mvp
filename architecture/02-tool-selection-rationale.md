@@ -68,9 +68,9 @@ Evaluar Elastic Security únicamente si aparecen necesidades específicas no cub
 ### Motivos de Selección
 
 - Open Source.
-- Compatible con Wazuh.
+- Compatible con la ruta de datos de Wazuh; la integración de Wazuh Dashboard con la versión seleccionada debe validarse.
 - Potente para hunting.
-- Dashboards integrados.
+- Interfaz de PRAETORIUM mediante Wazuh Dashboard según ADR-019; OpenSearch Dashboards no se desplegará por separado en el MVP.
 
 ### Riesgos
 

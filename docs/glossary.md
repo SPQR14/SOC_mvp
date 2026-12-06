@@ -34,6 +34,7 @@ Este glosario define siglas, abreviaturas y términos técnicos usados en la doc
 | MSSP | Managed Security Service Provider | Proveedor de Servicios Administrados de Seguridad. SPQR-INTELL busca evolucionar hacia un servicio MSSP multi-tenant. |
 | MVP | Minimum Viable Product | Producto Mínimo Viable. Alcance inicial que permite validar las capacidades esenciales; no significa que todo el diseño futuro esté implementado. |
 | NDR | Network Detection and Response | Detección y Respuesta de Red. Capacidad de VIGILES para analizar telemetría de red y aportar alertas y contexto a la respuesta. |
+| PAR | Partially superseded | Etiqueta de nombre de archivo para un ADR parcialmente supersedido: una parte de la decisión fue reemplazada, pero las partes restantes siguen vigentes. |
 | QA | Quality Assurance | Aseguramiento de Calidad. En CONSILIUM, ARCHITECTUS apoya la validación de calidad de detecciones y artefactos. |
 | RAM | Random Access Memory | Memoria de Acceso Aleatorio; recurso usado para dimensionar sensores y servicios. |
 | RAG | Retrieval-Augmented Generation | Generación Aumentada por Recuperación. Requisito arquitectónico obligatorio para agentes de CONSILIUM que consultan conocimiento documental; su implementación requiere resolver las decisiones pendientes de base vectorial y embeddings. |
@@ -46,6 +47,7 @@ Este glosario define siglas, abreviaturas y términos técnicos usados en la doc
 | SPAN | Switched Port Analyzer | Función de duplicación de tráfico en un switch físico para entregarlo a un sensor. Se considera para laboratorios o redes físicas autorizadas, no como mecanismo cloud predeterminado. |
 | SSD | Solid-State Drive | Unidad de Estado Sólido; tipo de almacenamiento indicado en los perfiles de capacidad. |
 | SSH | Secure Shell | Protocolo de acceso remoto seguro; sus conexiones pueden ser una fuente de telemetría de red. |
+| SUP | Superseded | Etiqueta de nombre de archivo para un ADR reemplazado por una decisión posterior; identifica un registro histórico que ya no está vigente. |
 | TAP | Test Access Point | Dispositivo físico que copia tráfico de un enlace de red hacia un sensor. Su uso depende del acceso autorizado y de la topología física. |
 | TB | Terabyte | Unidad de capacidad de almacenamiento usada en el dimensionamiento. En diagramas Mermaid, `TB` también puede ser una instrucción de orientación (“de arriba hacia abajo”), no una sigla del proyecto. |
 | TLS | Transport Layer Security | Protocolo que protege comunicaciones mediante cifrado. Puede limitar la inspección de contenido y debe considerarse al definir la visibilidad de VIGILES. |

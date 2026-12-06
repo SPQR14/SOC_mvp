@@ -103,7 +103,7 @@ SCRIBA
 
 - Wazuh
 - OpenSearch
-- OpenSearch Dashboards
+- Wazuh Dashboard (única interfaz del MVP; integración con OpenSearch por validar)
 
 ---
 

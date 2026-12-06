@@ -69,7 +69,7 @@ flowchart TB
 
         subgraph SecurityServices["Servicios de seguridad"]
             Sensors["VIGILES<br/>Suricata y Zeek"]
-            Data["PRAETORIUM<br/>Wazuh, OpenSearch,<br/>OpenSearch Dashboards"]
+            Data["PRAETORIUM<br/>Wazuh, OpenSearch,<br/>Wazuh Dashboard"]
             Detection["CENTURIO<br/>Sigma, ATT&CK y reglas"]
             Cases["TRIBUNUS<br/>TheHive y Cortex"]
             Automation["LEGATUS<br/>Shuffle"]
@@ -265,7 +265,7 @@ La observabilidad permite detectar degradación de CASTRUM y confirmar la contin
 ### Monitorear
 
 - Estado de Ubuntu Server y de los servicios contenedorizados.
-- Estado de Wazuh, OpenSearch, OpenSearch Dashboards, TheHive, Cortex, Shuffle y CONSILIUM.
+- Estado de Wazuh, OpenSearch, Wazuh Dashboard, TheHive, Cortex, Shuffle y CONSILIUM.
 - Continuidad de telemetría de SPECULATOR y visibilidad de tráfico para VIGILES.
 - Expiración de certificados y fallas de emisión o renovación.
 - Errores de integración, autenticación, almacenamiento y saturación de recursos.

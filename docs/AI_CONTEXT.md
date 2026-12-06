@@ -36,7 +36,7 @@ Los nombres romanos identifican capacidades arquitectónicas, no productos tecno
 | **CASTRUM** | Infraestructura base | Ubuntu Server, Docker, Docker Compose, Traefik y Step-CA |
 | **SPECULATOR** | Inteligencia de endpoints | Wazuh Agent |
 | **VIGILES** | Detección y visibilidad de red | Suricata y Zeek |
-| **PRAETORIUM** | Security Data Platform y SIEM | Wazuh, OpenSearch y OpenSearch Dashboards; ClickHouse es futuro |
+| **PRAETORIUM** | Security Data Platform y SIEM | Wazuh, OpenSearch y Wazuh Dashboard como única interfaz del MVP; compatibilidad por validar antes de producción ([ADR-019](../architecture/adr/ADR-019-wazuh-dashboard-mvp-interface.md)); ClickHouse es futuro |
 | **CENTURIO** | Motor e ingeniería de detección | Sigma, MITRE ATT&CK y reglas de detección |
 | **TRIBUNUS** | Respuesta a incidentes | TheHive y Cortex |
 | **LEGATUS** | Automatización y orquestación de respuesta | Shuffle |

@@ -66,11 +66,11 @@ Referencia:
 
 Estado:
 
-✅ Accepted
+Partially superseded by ADR-019; OpenSearch remains approved as the data platform.
 
 Referencia:
 
-[ADR-005-opensearch-as-data-platform.md](adr/ADR-005-opensearch-as-data-platform.md)
+[ADR-005-PAR-opensearch-as-data-platform.md](adr/ADR-005-PAR-opensearch-as-data-platform.md)
 
 ---
 
@@ -249,3 +249,17 @@ Referencia:
 [ADR-018-consilium-foundation-model-api.md](adr/ADR-018-consilium-foundation-model-api.md)
 
 Alcance adicional: el acceso a nubes de clientes se media mediante conectores aislados por tenant; el modelo no recibe credenciales ni accede directamente a sus cuentas.
+
+---
+
+# ADR-019
+
+## PRAETORIUM: Wazuh Dashboard as MVP Interface
+
+Estado:
+
+✅ Accepted; compatibility validation is required before production.
+
+Referencia:
+
+[ADR-019-wazuh-dashboard-mvp-interface.md](adr/ADR-019-wazuh-dashboard-mvp-interface.md)

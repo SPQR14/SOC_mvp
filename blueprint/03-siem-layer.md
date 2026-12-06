@@ -73,7 +73,7 @@ flowchart LR
     SensorAgent --> Manager
 
     Manager --> OpenSearch["OpenSearch"]
-    OpenSearch --> Dashboards["Dashboards"]
+    WazuhDashboard["Wazuh Dashboard<br/>interfaz única del MVP"] <-->|consultas y visualización| OpenSearch
     OpenSearch --> Hunting["Threat Hunting"]
     OpenSearch --> IR["Incident Response"]
 
@@ -111,11 +111,11 @@ Responsable de:
 
 - Búsquedas
 
-- Dashboards
+- Proveer datos de PRAETORIUM a Wazuh Dashboard
 
 ---
 
-## Dashboard
+## Wazuh Dashboard
 
 Responsable de:
 
@@ -124,6 +124,8 @@ Responsable de:
 - Análisis
 
 - Operación SOC
+
+Será la única interfaz de PRAETORIUM en el MVP; OpenSearch Dashboards no se desplegará por separado. La compatibilidad de Wazuh Dashboard con el OpenSearch seleccionado debe validarse con las versiones, autenticación y API del entorno antes de producción. La documentación oficial de Wazuh describe Wazuh Indexer como parte del stack central; cualquier cambio de backend requiere una decisión arquitectónica explícita.
 
 ---
 
@@ -343,7 +345,7 @@ Facilitar:
 
 ---
 
-# 9. Dashboards Iniciales
+# 9. Dashboards Iniciales en Wazuh Dashboard
 
 ## Executive Overview
 
@@ -443,7 +445,7 @@ Evaluar:
 
 Roles por cliente
 
-Dashboards por cliente
+Vistas y dashboards por cliente en Wazuh Dashboard (sujeto a validar separación de acceso)
 
 ```
 
@@ -663,7 +665,7 @@ PRAETORIUM se considerará completado cuando:
 
 - [ ] OpenSearch operativo.
 
-- [ ] Dashboards funcionales.
+- [ ] Wazuh Dashboard funcional e integrado con las versiones seleccionadas de Wazuh y OpenSearch.
 
 - [ ] Eventos Windows visibles.
 

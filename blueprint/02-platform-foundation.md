@@ -369,8 +369,6 @@ Menor carga administrativa.
 
 - Wazuh Dashboard
 
-- OpenSearch Dashboard
-
 - TheHive
 
 - Shuffle

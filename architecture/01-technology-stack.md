@@ -105,7 +105,7 @@ SPQR-INTELL utiliza una nomenclatura arquitectónica inspirada en la organizaci�
 |---|---|---|
 | CASTRUM | Infraestructura base y servicios de plataforma. | Ubuntu Server, Docker, Docker Compose, Traefik y Step-CA. |
 | SPECULATOR | Telemetría y monitoreo de endpoints. | Wazuh Agent. |
-| PRAETORIUM | Security Data Platform: ingesta, correlación, indexación, búsqueda, hunting y retención de datos. | Wazuh, OpenSearch y OpenSearch Dashboards; ClickHouse en roadmap. |
+| PRAETORIUM | Security Data Platform: ingesta, correlación, indexación, búsqueda, hunting y retención de datos. | Wazuh, OpenSearch y Wazuh Dashboard como única interfaz del MVP; ClickHouse en roadmap. |
 | VIGILES | Detección y visibilidad de red. | Suricata y Zeek. |
 | CENTURIO | Motor de detección: reglas, correlación, ATT&CK mapping y casos de uso. | Sigma, reglas de Wazuh, reglas de Suricata y MITRE ATT&CK; YARA a futuro. |
 | TRIBUNUS | Gestión de casos, evidencias, IOC e investigaciones de incidentes. | TheHive y Cortex. |
@@ -331,7 +331,7 @@ Aprobado
 - Almacenamiento de logs
 - Búsquedas
 - Indexación
-- Dashboards
+- Provisión de datos para Wazuh Dashboard
 - Hunting
 
 #### Ventajas
@@ -344,20 +344,27 @@ Aprobado
 
 - Consumo elevado de RAM
 - Crecimiento continuo de almacenamiento
+- La compatibilidad con Wazuh Dashboard debe validarse con las versiones seleccionadas.
 
-### OpenSearch Dashboards
+### Wazuh Dashboard
 
 Estado:
 
 ```text
-Aprobado
+Aprobado para el MVP; compatibilidad con OpenSearch pendiente de validación
 ```
 
 #### Funciones
 
-- Visualización
-- Exploración de eventos
-- Dashboards
+- Visualización y análisis de eventos de seguridad de Wazuh
+- Dashboards de amenazas, vulnerabilidades, FIM y cumplimiento
+- Administración de la configuración y monitoreo del estado de Wazuh
+
+#### Relación con OpenSearch
+
+Wazuh Dashboard será la única interfaz de PRAETORIUM en el MVP. OpenSearch se mantiene como plataforma de datos y búsqueda; OpenSearch Dashboards no se desplegará como una segunda interfaz. La documentación oficial de Wazuh describe Wazuh Indexer como parte de su stack central, por lo que la compatibilidad de Wazuh Dashboard con el OpenSearch seleccionado debe comprobarse con las versiones, autenticación e integración de API definidas para el proyecto antes de producción.
+
+Esta decisión se registra en [ADR-019](adr/ADR-019-wazuh-dashboard-mvp-interface.md). Wazuh Indexer no queda seleccionado; su evaluación condicional se documenta en Herramientas Futuras.
 
 ### ClickHouse
 
@@ -817,6 +824,24 @@ Estado:
 Evaluación Futura
 ```
 
+### Wazuh Indexer
+
+Backend de indexación y búsqueda del stack oficial de Wazuh. No está seleccionado para SPQR-INTELL; OpenSearch permanece como la plataforma de datos aprobada.
+
+Estado:
+
+```text
+Evaluación Futura, solo si falla la compatibilidad entre Wazuh Dashboard y OpenSearch
+```
+
+#### Beneficio Potencial
+
+Podría ofrecer una ruta de integración soportada por el stack Wazuh si las pruebas demuestran que Wazuh Dashboard no funciona de forma fiable con el OpenSearch seleccionado.
+
+#### Etapa Ideal
+
+Evaluación antes de producción y solo ante evidencia de incompatibilidad. Su adopción requeriría comparar funciones, migración, operación y compatibilidad, además de revisar ADR-005; no se desplegará en paralelo con OpenSearch por defecto.
+
 ### Vector
 
 Pipeline de telemetría para recolectar, transformar, normalizar, filtrar y enrutar eventos, con posible aplicación inicial a los logs de Suricata y Zeek.
@@ -1001,7 +1026,7 @@ Producción
 | SPECULATOR | Wazuh Agent | Última estable | ✅ |
 | PRAETORIUM | Wazuh | 4.x | ✅ |
 | PRAETORIUM | OpenSearch | 2.x | ✅ |
-| PRAETORIUM | OpenSearch Dashboards | 2.x | ✅ |
+| PRAETORIUM | Wazuh Dashboard | 4.x (alineado con Wazuh) | Seleccionado para el MVP; integración con OpenSearch por validar |
 | PRAETORIUM | ClickHouse | Por evaluar | Evaluación avanzada; fuera del MVP |
 | VIGILES | Suricata | 7.x | ✅ |
 | VIGILES | Zeek | Última estable | ✅ |
@@ -1028,8 +1053,7 @@ Producción
 
 | Componente | Dependencias |
 |---|---|
-| Wazuh Dashboard | Wazuh, OpenSearch |
-| OpenSearch Dashboards | OpenSearch |
+| Wazuh Dashboard | Wazuh Server/API, OpenSearch compatible; validar versiones, autenticación y permisos |
 | TheHive | OpenSearch, Cortex |
 | Cortex | APIs externas |
 | Shuffle | TheHive, OpenSearch, Cortex |
@@ -1142,7 +1166,7 @@ Bedrock y Vertex AI son rutas potenciales para consumir modelos mediante API; su
 
 ```text
 Wazuh ↔ OpenSearch
-OpenSearch ↔ Dashboards
+OpenSearch ↔ Wazuh Dashboard (compatibilidad pendiente de prueba)
 TheHive ↔ Cortex
 Shuffle ↔ Integraciones
 LangGraph ↔ API de modelo fundacional
@@ -1174,7 +1198,7 @@ VIGILES
 PRAETORIUM
 ├── Wazuh
 ├── OpenSearch
-├── OpenSearch Dashboards
+├── Wazuh Dashboard (única interfaz MVP)
 └── ClickHouse (Roadmap)
 
 CENTURIO

@@ -2,7 +2,7 @@
 
 ## Estado
 
-Accepted
+Partially superseded by ADR-019. OpenSearch remains the approved data and search platform; only the selection of OpenSearch Dashboards as the MVP interface is superseded.
 
 ## Contexto
 
